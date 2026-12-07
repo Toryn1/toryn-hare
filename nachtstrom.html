@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachtstrom Festival — Konzeptprojekt</title>
+<meta name="description" content="Nachtstrom ist ein fiktives Festival — ein Konzeptprojekt von Hare Media.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: nachts, laut, elektrisch — ein Festival für elektronische Musik, das man schon auf der Website hört.
+IDEA: die Seite ist ein Lichtpult: Shader-Licht im Hero, Bass auf Knopfdruck, alles reagiert.
+PICTURE: generativer WebGL-Hero (Lichtschlieren), riesige Lineup-Liste mit Cursor-Glow, Timetable als echtes Planungs-Werkzeug.
+COLOUR and TYPE: Nachtschwarz #07060B, Violett #7B5CFF, Magenta #FF3DA5, Strom-Cyan #39F3E8; Unbounded + Manrope + JetBrains Mono.
+LAYOUT: Vollbild-Hero mit Countdown, Lineup, Timetable mit „Mein Plan“, Ticket-Konfigurator, Gelände-Karte, FAQ, Hinweis.
+*/
+:root{
+  color-scheme:dark;
+  --bg:#07060B; --bg2:#100E18; --fg:#F2F0FF; --soft:rgba(242,240,255,.64); --line:rgba(242,240,255,.12);
+  --vio:#7B5CFF; --mag:#FF3DA5; --cy:#39F3E8; --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Unbounded','Arial Black',sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Manrope',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:900;line-height:.95;text-transform:uppercase;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,18px)}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.concept{position:relative;z-index:30;background:var(--cy);color:#07060B;font-size:12.5px;font-weight:600;text-align:center;padding:6px 14px}
+.concept a{color:inherit}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(7,6,11,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+.logo{font-family:var(--disp);font-weight:900;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:10px;letter-spacing:.02em}
+.logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--vio),var(--mag),var(--cy),var(--vio));animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav nav{display:flex;gap:22px;font-size:14.5px}
+.nav nav a{text-decoration:none;opacity:.75}.nav nav a:hover{opacity:1;color:var(--cy)}
+.nav .r{display:flex;gap:8px;align-items:center}
+.pill{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:14px}
+.pill.hot{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pill .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.pill .eq b{width:3px;background:currentColor;height:30%;transition:height .1s}
+.pill[aria-pressed=true]{border-color:var(--cy);color:var(--cy)}
+@media (max-width:860px){.nav nav{display:none}}
+.logo i{flex:none}
+@media (max-width:560px){#sndl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.logo{font-size:17px}.pill{padding:0 14px}}
+
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 92px);display:flex;align-items:flex-end;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:clamp(40px,8vh,90px)}
+.hero h1{font-size:clamp(54px,12.5vw,210px);line-height:.86;mix-blend-mode:difference}
+.hero h1 span{display:block}
+.hero .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:28px}
+.hero .info{font-size:18px;max-width:28em}
+.hero .info b{color:var(--cy)}
+.count{display:flex;gap:10px}
+.count div{min-width:76px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(7,6,11,.45);backdrop-filter:blur(8px);text-align:center}
+.count b{display:block;font-family:var(--disp);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.count span{font-family:var(--mono);font-size:11px;color:var(--soft)}
+
+/* ticker */
+.tick{border-block:1px solid var(--line);overflow:hidden;background:var(--bg2)}
+.tick div{display:flex;gap:40px;width:max-content;padding:14px 0;font-family:var(--mono);font-size:14px;animation:run 30s linear infinite}
+.tick span{color:var(--soft)}.tick em{font-style:normal;color:var(--mag)}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tick div,.logo i{animation:none}}
+
+section{padding:clamp(70px,10vw,130px) 0;position:relative}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px}
+.head h2{font-size:clamp(40px,7vw,100px)}
+.head p{margin:0;color:var(--soft);max-width:30em}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* lineup */
+.lineup{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lineup li{border-bottom:1px solid var(--line)}
+.lineup button{width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 0;background:none;border:0;cursor:pointer;text-align:left}
+.lineup .nm{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(30px,6vw,84px);line-height:1;transition:color .3s ease,transform .5s var(--ease);display:inline-block}
+.lineup .meta{font-family:var(--mono);font-size:13px;color:var(--soft);white-space:nowrap}
+.lineup button:hover .nm,.lineup button:focus-visible .nm{color:transparent;-webkit-text-stroke:1.5px var(--fg);transform:translateX(18px)}
+.lineup .head-l{font-size:clamp(34px,7.5vw,108px)}
+#glow{position:fixed;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s ease,background .4s ease;filter:blur(40px);mix-blend-mode:screen}
+#glow.on{opacity:.65}
+@media (hover:none){#glow{display:none}}
+.lnote{margin-top:14px;color:var(--soft);font-size:13px}
+
+/* timetable */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600}
+.tab[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--bg2)}
+.tt{position:relative;min-width:980px;padding:10px 14px 16px 120px}
+.tt .hours{display:grid;grid-template-columns:repeat(9,1fr);font-family:var(--mono);font-size:12px;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.tt .row{position:relative;height:64px;border-bottom:1px dashed var(--line)}
+.tt .stage{position:absolute;left:-108px;top:0;bottom:0;width:100px;display:flex;align-items:center;font-weight:700;font-size:14px}
+.slot{position:absolute;top:8px;bottom:8px;border-radius:10px;padding:6px 10px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 70%,transparent);cursor:pointer;text-align:left;overflow:hidden;transition:transform .2s ease,background .2s ease}
+.slot:hover{transform:translateY(-2px)}
+.slot b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot small{font-family:var(--mono);font-size:11px;color:var(--soft)}
+.slot[aria-pressed=true]{background:var(--c);color:#07060B}
+.slot[aria-pressed=true] small{color:rgba(7,6,11,.7)}
+.slot[aria-pressed=true]::after{content:"★";position:absolute;right:8px;top:6px;font-size:12px}
+.now{position:absolute;top:30px;bottom:10px;width:2px;background:var(--mag);box-shadow:0 0 12px var(--mag);pointer-events:none}
+.plan{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plan .chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.plan .chip b{color:var(--cy)}
+.plan .warn{color:var(--mag);font-size:13.5px}
+
+/* tickets */
+.tk-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:22px}
+@media (max-width:900px){.tk-grid{grid-template-columns:1fr}}
+.tk-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.tk-types{grid-template-columns:1fr}}
+.tk{position:relative;text-align:left;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--bg2);cursor:pointer;transition:border-color .3s ease,transform .3s var(--ease)}
+.tk:hover{transform:translateY(-3px)}
+.tk[aria-pressed=true]{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 20px 50px -20px rgba(57,243,232,.4)}
+.tk h3{font-size:20px;margin-bottom:6px}
+.tk .pr{font-family:var(--disp);font-weight:800;font-size:30px;margin:10px 0 4px}
+.tk p{margin:0;color:var(--soft);font-size:14px}
+.tk .left{font-family:var(--mono);font-size:12px;color:var(--mag)}
+.addons{margin-top:18px;display:grid;gap:10px}
+.addon{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+.addon input{width:22px;height:22px;accent-color:var(--cy)}
+.addon span{flex:1}
+.addon small{color:var(--soft)}
+.sum{border-radius:22px;padding:24px;background:linear-gradient(160deg,#1A1430,#0E0C17);border:1px solid var(--line);position:sticky;top:80px;align-self:start}
+.qty{display:flex;align-items:center;gap:10px;margin:12px 0 18px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:20px}
+.qty b{font-family:var(--disp);font-size:28px;min-width:36px;text-align:center}
+.lines{font-size:14.5px;display:grid;gap:6px;color:var(--soft);border-top:1px solid var(--line);padding-top:14px}
+.lines div{display:flex;justify-content:space-between;gap:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.total b{font-family:var(--disp);font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.buy{width:100%;margin-top:16px;min-height:54px;border:0;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;background:linear-gradient(90deg,var(--vio),var(--mag));color:#fff;background-size:200% 100%;transition:background-position .5s ease}
+.buy:hover{background-position:100% 0}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:14px;color:var(--cy)}
+
+/* map */
+.map{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+.map svg{display:block;width:100%;height:auto}
+.hs{cursor:pointer}
+.hs circle.pulse{animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hs circle.pulse{animation:none}}
+.mapinfo{position:absolute;left:16px;bottom:16px;right:16px;max-width:380px;background:rgba(7,6,11,.85);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mapinfo b{display:block;font-family:var(--disp);font-size:16px;margin-bottom:4px}
+.mapinfo p{margin:0;color:var(--soft);font-size:14px}
+
+/* faq */
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);color:var(--cy);transition:transform .3s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 20px;color:var(--soft);max-width:46em}
+
+/* disclaimer */
+.disc .box{max-width:840px;border:2px solid var(--cy);border-radius:24px;padding:clamp(22px,4vw,40px);background:var(--bg2)}
+.disc .lab{display:inline-block;background:var(--cy);color:var(--bg);font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.disc h2{font-size:clamp(30px,5vw,56px);margin-bottom:16px}
+.disc p{margin:0 0 12px}
+.disc ul{margin:6px 0 16px;padding-left:20px;color:var(--soft)}
+.disc a{color:var(--cy);font-weight:700}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--soft);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.big{font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:15.5vw;line-height:.8;text-align:center;letter-spacing:-.02em;background:linear-gradient(90deg,var(--vio),var(--mag),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;margin:30px 0 -1.5vw;user-select:none}
+.toast{position:fixed;left:50%;bottom:22px;z-index:50;transform:translate(-50%,220%);background:var(--fg);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:999px;transition:transform .45s var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="concept">Konzeptprojekt von Hare Media · Nachtstrom ist ein fiktives Festival, es findet nicht statt · <a href="#hinweis">Mehr dazu</a></div>
+<div id="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Nachtstrom</a>
+    <nav aria-label="Hauptnavigation"><a href="#lineup">Lineup</a><a href="#timetable">Timetable</a><a href="#tickets">Tickets</a><a href="#gelaende">Gelände</a><a href="#faq">FAQ</a></nav>
+    <div class="r">
+      <button class="pill" type="button" id="snd" aria-pressed="false"><span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span id="sndl">Sound an</span></button>
+      <a class="pill hot" href="#tickets">Tickets</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding:0">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <p class="mono" style="color:var(--cy);margin:0 0 14px">21.–23. MAI 2027 · AREAL NORD · ZÜRICH</p>
+      <h1><span>Nacht</span><span>strom</span></h1>
+      <div class="sub">
+        <p class="info">Drei Nächte, vier Bühnen, <b>18 Acts</b>. Elektronische Musik, Licht-Installationen und ein Sonnenaufgang am Sonntag.</p>
+        <div class="count" aria-label="Countdown bis Festivalbeginn"><div><b id="cd-d">000</b><span>TAGE</span></div><div><b id="cd-h">00</b><span>STD</span></div><div><b id="cd-m">00</b><span>MIN</span></div><div><b id="cd-s">00</b><span>SEK</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tick" aria-hidden="true"><div id="tick"></div></div>
+
+  <section id="lineup">
+    <div class="wrap">
+      <div class="head rv"><h2>Lineup</h2><p>Name antippen, um das Set im Timetable zu sehen. Mit Maus drüberfahren für die Farbe des Acts.</p></div>
+      <ul class="lineup" id="lu"></ul>
+      <p class="lnote">Alle Acts sind erfunden.</p>
+    </div>
+  </section>
+
+  <section id="timetable" style="background:linear-gradient(180deg,transparent,rgba(123,92,255,.06),transparent)">
+    <div class="wrap">
+      <div class="head rv"><h2>Timetable</h2><p>Sets antippen, um sie in „Mein Plan“ zu speichern. Überschneidungen werden markiert.</p></div>
+      <div class="tabs" role="group" aria-label="Tag"><button class="tab" type="button" data-day="0" aria-pressed="true">Fr 21.</button><button class="tab" type="button" data-day="1" aria-pressed="false">Sa 22.</button><button class="tab" type="button" data-day="2" aria-pressed="false">So 23.</button></div>
+      <div class="tt-wrap"><div class="tt" id="tt"></div></div>
+      <div class="plan" id="plan" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="tickets">
+    <div class="wrap">
+      <div class="head rv"><h2>Tickets</h2><p>Ticket wählen, Extras dazu, Anzahl einstellen — der Preis rechnet live mit.</p></div>
+      <div class="tk-grid">
+        <div>
+          <div class="tk-types" id="types" role="group" aria-label="Ticket-Art"></div>
+          <div class="addons" id="addons"></div>
+        </div>
+        <aside class="sum" aria-live="polite">
+          <span class="mono" style="color:var(--soft)">Deine Bestellung</span>
+          <div class="qty"><button type="button" id="minus" aria-label="Weniger">−</button><b id="q">1</b><button type="button" id="plus" aria-label="Mehr">+</button><span style="color:var(--soft);font-size:14px">Tickets</span></div>
+          <div class="lines" id="lines"></div>
+          <div class="total"><span>Total</span><b id="tot">CHF 0</b></div>
+          <button class="buy" type="button" id="buy">Jetzt kaufen</button>
+          <p class="msg" id="msg" role="status"></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="gelaende">
+    <div class="wrap">
+      <div class="head rv"><h2>Gelände</h2><p>Punkte antippen für Infos zu Bühnen, Essen und Services.</p></div>
+      <div class="map">
+        <svg viewBox="0 0 1000 560" role="img" aria-label="Geländeplan mit vier Bühnen, Food Court, Chill-Zone und Eingang">
+          <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(242,240,255,.05)"/></pattern></defs>
+          <rect width="1000" height="560" fill="url(#g)"/>
+          <path d="M60 470 C200 380 320 520 480 430 S760 300 940 360" fill="none" stroke="rgba(57,243,232,.25)" stroke-width="40" stroke-linecap="round"/>
+          <path d="M120 120 L420 80 L520 230 L300 300 Z" fill="rgba(123,92,255,.10)" stroke="rgba(123,92,255,.5)"/>
+          <path d="M600 90 L880 140 L860 300 L620 260 Z" fill="rgba(255,61,165,.08)" stroke="rgba(255,61,165,.45)"/>
+          <g id="hsg"></g>
+          <text x="70" y="540" fill="rgba(242,240,255,.4)" font-family="JetBrains Mono" font-size="13">Fluss · Uferweg</text>
+        </svg>
+        <div class="mapinfo" id="mi"><b>Gelände</b><p>Wähle einen Punkt auf der Karte.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <div class="head rv"><h2>FAQ</h2></div>
+      <details><summary>Ab welchem Alter darf ich kommen?</summary><p>Ab 18 Jahren. Ausweis nicht vergessen.</p></details>
+      <details><summary>Wie komme ich hin?</summary><p>Mit dem ÖV bis „Areal Nord“, danach 5 Minuten zu Fuss. Velo-Parking direkt beim Eingang.</p></details>
+      <details><summary>Darf ich mein eigenes Essen mitnehmen?</summary><p>Snacks ja, Glas und Dosen nein. Im Food Court gibt es zwölf Stände, auch vegan.</p></details>
+      <details><summary>Gibt es Camping?</summary><p>Ja, mit dem Camping-Extra beim Ticket. Duschen und Sauna inklusive.</p></details>
+    </div>
+  </section>
+
+  <section class="disc" id="hinweis">
+    <div class="wrap"><div class="box">
+      <span class="lab">Wichtiger Hinweis</span>
+      <h2>Nachtstrom gibt es nicht.</h2>
+      <p>Nachtstrom ist ein frei erfundenes Festival, ein Konzept- und Übungsprojekt von <strong>Hare Media</strong> (Toryn Hare, Zürich). Die Seite zeigt, was Hare Media für Kunden gestalten und umsetzen kann.</p>
+      <ul>
+        <li>Das Festival findet nicht statt. Es werden keine Tickets verkauft, nichts wird bezahlt oder gespeichert.</li>
+        <li>Alle Acts, Daten, Preise und das Gelände sind erfunden.</li>
+        <li>Die Website wurde mit Unterstützung von KI-Tools umgesetzt.</li>
+        <li>Ähnlichkeiten mit echten Festivals, Künstlern oder Orten sind nicht beabsichtigt.</li>
+      </ul>
+      <p>Interesse an einer solchen Website? <a href="index.html#anfrage" target="_top">Zu Hare Media →</a></p>
+    </div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="big" aria-hidden="true">Nachtstrom</div>
+  <div class="wrap"><span>Fiktives Festival · Konzeptprojekt von Hare Media, Zürich</span><a href="#hinweis" style="color:var(--cy)">Hinweis lesen</a></div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
+
+  /* ---------- WebGL hero ---------- */
+  const cv = $('#gl'), gl = cv.getContext('webgl');
+  let level = 0;
+  if (gl){
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;uniform float b;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.02;a*=.5;}return v;}
+      void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
+        p+=(m-.5)*.25;float tt=t*.08;
+        float q=fbm(p*1.6+vec2(tt,-tt));float w=fbm(p*2.2+q*2.+vec2(-tt*1.3,tt*.7));
+        float band=smoothstep(.0,.9,sin((p.y+w*.9)*6.+t*.6)*.5+.5);
+        vec3 c1=vec3(.48,.36,1.),c2=vec3(1.,.24,.65),c3=vec3(.22,.95,.91);
+        vec3 col=mix(c1,c2,w);col=mix(col,c3,smoothstep(.55,.95,q)*.7);
+        col*=band*(.55+b*.9)+.04;col*=smoothstep(1.25,.1,length(p*vec2(.8,1.1)));
+        col+=.04*h(gl_FragCoord.xy+t);gl_FragColor=vec4(col*.95,1.);}`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const ur = gl.getUniformLocation(pr, 'r'), ut = gl.getUniformLocation(pr, 't'), um = gl.getUniformLocation(pr, 'm'), ub = gl.getUniformLocation(pr, 'b');
+    let mx = .5, my = .5, smx = .5, smy = .5;
+    addEventListener('pointermove', e => { mx = e.clientX / innerWidth; my = 1 - e.clientY / innerHeight; });
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
+    new ResizeObserver(size).observe(cv); size();
+    const t0 = performance.now();
+    const draw = now => {
+      smx += (mx - smx) * .05; smy += (my - smy) * .05;
+      gl.uniform2f(ur, cv.width, cv.height); gl.uniform1f(ut, reduce ? 8 : (now - t0) / 1000); gl.uniform2f(um, smx, smy); gl.uniform1f(ub, level);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!reduce) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  } else { cv.style.background = 'radial-gradient(circle at 30% 40%,#7B5CFF,transparent 50%),radial-gradient(circle at 70% 60%,#FF3DA5,transparent 50%)'; }
+
+  /* ---------- countdown ---------- */
+  const start = new Date('2027-05-21T18:00:00+02:00').getTime();
+  const p2 = (n, l = 2) => String(Math.max(0, n)).padStart(l, '0');
+  const cd = () => { let s = Math.max(0, Math.floor((start - Date.now()) / 1000)); $('#cd-d').textContent = p2(Math.floor(s / 86400), 3); s %= 86400; $('#cd-h').textContent = p2(Math.floor(s / 3600)); s %= 3600; $('#cd-m').textContent = p2(Math.floor(s / 60)); $('#cd-s').textContent = p2(s % 60); };
+  cd(); setInterval(cd, 1000);
+
+  /* ---------- data ---------- */
+  const STAGES = [['Halle', '#7B5CFF'], ['Ufer', '#39F3E8'], ['Kessel', '#FF3DA5'], ['Garten', '#FFC857']];
+  const ACTS = [
+    ['Mira Nordlicht','Melodic Techno',0,0,22,2],['Ostwind 9','Techno',0,0,24,2],['Sorrel & Fen','House',0,1,20,2],['Tavi Rhee','Disco',0,3,19,2],['Kollisio','Electro',0,2,21,1.5],['Halbmond Club','Live',0,1,23,1.5],['Neon Matterhorn','Hard Techno',0,2,25,2],
+    ['Lumen Drift Kollektiv','Live AV',1,0,21,2],['Velvet Static','Breaks',1,2,22,1.5],['Jola Wynn','Deep House',1,1,19,2],['Grauzone 4','Techno',1,0,23,2],['Paloma Fiero','Afro House',1,3,20,2],['Sub Atlas','Drum & Bass',1,2,24,2],
+    ['Kira Solenne','Ambient',2,3,19,2],['Fernmeldeamt','Minimal',2,0,22,3],['Odin & Lark','Indie Dance',2,1,20,2],['Strobo Lisa','Acid',2,2,23,2],['Ruhepuls','Sunrise Set',2,1,25,1.5]
+  ].map((a, i) => ({id:i, n:a[0], g:a[1], d:a[2], s:a[3], st:a[4], len:a[5]}));
+  const DAYS = ['Fr', 'Sa', 'So'];
+  const fmt = h => { const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60); return p2(hh) + ':' + p2(mm); };
+
+  /* ---------- ticker ---------- */
+  const tk = ACTS.map(a => `<span>${esc(a.n)}</span><em>✦</em>`).join('');
+  $('#tick').innerHTML = tk + tk;
+
+  /* ---------- lineup ---------- */
+  const headliners = [0, 7, 15, 1];
+  const order = [...headliners, ...ACTS.map(a => a.id).filter(i => !headliners.includes(i))];
+  $('#lu').innerHTML = order.map((id, k) => { const a = ACTS[id]; return `<li><button type="button" data-act="${id}" data-c="${STAGES[a.s][1]}"><span class="nm${k < 2 ? ' head-l' : ''}">${esc(a.n)}</span><span class="meta">${DAYS[a.d]} · ${fmt(a.st)} · ${STAGES[a.s][0]}</span></button></li>`; }).join('');
+  const glow = $('#glow');
+  if (matchMedia('(hover:hover)').matches && !reduce){
+    let gx = 0, gy = 0, cx = 0, cy = 0;
+    addEventListener('pointermove', e => { gx = e.clientX; gy = e.clientY; });
+    (function loop(){ cx += (gx - cx) * .12; cy += (gy - cy) * .12; glow.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+    $('#lu').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b){ glow.style.background = b.dataset.c; glow.classList.add('on'); } });
+    $('#lu').addEventListener('pointerleave', () => glow.classList.remove('on'));
+  }
+  $('#lu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = ACTS[+b.dataset.act]; setDay(a.d); document.getElementById('timetable').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); setTimeout(() => { const s = document.querySelector(`.slot[data-id="${a.id}"]`); if (s){ s.focus({preventScroll:true}); s.animate([{boxShadow:'0 0 0 0 ' + STAGES[a.s][1]}, {boxShadow:'0 0 0 10px transparent'}], {duration:900, iterations:2}); } }, 700); });
+
+  /* ---------- timetable ---------- */
+  let day = 0; const mine = new Set();
+  const H0 = 18, H1 = 27; // 18:00 bis 03:00
+  function renderTT(){
+    $('#tt').innerHTML = `<div class="hours">${Array.from({length:9}, (_, i) => `<span>${fmt(H0 + i)}</span>`).join('')}</div>` +
+      STAGES.map((s, si) => `<div class="row"><span class="stage" style="color:${s[1]}">${s[0]}</span>${ACTS.filter(a => a.d === day && a.s === si).map(a => {
+        const l = (a.st - H0) / (H1 - H0) * 100, w = Math.min(a.len, H1 - a.st) / (H1 - H0) * 100;
+        return `<button class="slot" type="button" data-id="${a.id}" style="--c:${s[1]};left:${l}%;width:calc(${w}% - 6px)" aria-pressed="${mine.has(a.id)}" aria-label="${esc(a.n)}, ${fmt(a.st)}"><b>${esc(a.n)}</b><small>${fmt(a.st)}–${fmt(a.st + a.len)}</small></button>`;
+      }).join('')}</div>`).join('') + `<div class="now" style="left:calc(120px + ${(23.5 - H0) / (H1 - H0)} * (100% - 134px))" title="Jetzt (Demo)"></div>`;
+    $$('.tab').forEach(t => t.setAttribute('aria-pressed', +t.dataset.day === day));
+    renderPlan();
+  }
+  function setDay(d){ day = d; renderTT(); }
+  $$('.tab').forEach(t => t.addEventListener('click', () => setDay(+t.dataset.day)));
+  $('#tt').addEventListener('click', e => { const s = e.target.closest('.slot'); if (!s) return; const id = +s.dataset.id; mine.has(id) ? mine.delete(id) : mine.add(id); s.setAttribute('aria-pressed', mine.has(id)); renderPlan(); });
+  function renderPlan(){
+    const list = [...mine].map(i => ACTS[i]).sort((a, b) => a.d - b.d || a.st - b.st);
+    if (!list.length){ $('#plan').innerHTML = '<span style="color:var(--soft);font-size:14px">Mein Plan ist noch leer — Sets antippen.</span>'; return; }
+    const clash = [];
+    list.forEach((a, i) => list.slice(i + 1).forEach(b => { if (a.d === b.d && a.st < b.st + b.len && b.st < a.st + a.len) clash.push(`${a.n} ↔ ${b.n}`); }));
+    $('#plan').innerHTML = '<b style="font-size:14px">Mein Plan:</b>' + list.map(a => `<span class="chip"><b>${DAYS[a.d]}</b> ${fmt(a.st)} ${esc(a.n)}</span>`).join('') + (clash.length ? `<span class="warn">⚠ Überschneidung: ${clash.map(esc).join(', ')}</span>` : '');
+  }
+  renderTT();
+
+  /* ---------- tickets ---------- */
+  const TYPES = [{id:'day', n:'Tagespass', p:69, d:'Ein Tag nach Wahl', left:'Noch viele'}, {id:'full', n:'Festivalpass', p:159, d:'Alle drei Tage', left:'Nur noch 214'}, {id:'vip', n:'Nachtschicht VIP', p:289, d:'Alle Tage, eigene Bar, Fast Lane', left:'Nur noch 31'}];
+  const ADD = [{id:'camp', n:'Camping inkl. Sauna', p:45}, {id:'locker', n:'Schliessfach', p:15}, {id:'shuttle', n:'Nacht-Shuttle Zürich HB', p:12}];
+  let type = 'full', qty = 1; const adds = new Set();
+  $('#types').innerHTML = TYPES.map(t => `<button class="tk" type="button" data-t="${t.id}" aria-pressed="${t.id === type}"><span class="left">${t.left}</span><h3>${t.n}</h3><div class="pr">CHF ${t.p}</div><p>${t.d}</p></button>`).join('');
+  $('#addons').innerHTML = ADD.map(a => `<label class="addon"><input type="checkbox" data-a="${a.id}"><span>${a.n}</span><small>+ CHF ${a.p}</small></label>`).join('');
+  let shown = 0;
+  function calc(){
+    const t = TYPES.find(x => x.id === type), ex = ADD.filter(a => adds.has(a.id));
+    const total = (t.p + ex.reduce((s, a) => s + a.p, 0)) * qty;
+    $('#q').textContent = qty;
+    $('#lines').innerHTML = `<div><span>${qty} × ${t.n}</span><span>CHF ${t.p * qty}</span></div>` + ex.map(a => `<div><span>${qty} × ${a.n}</span><span>CHF ${a.p * qty}</span></div>`).join('');
+    const from = shown, t1 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t1) / 400); shown = Math.round(from + (total - from) * (1 - Math.pow(1 - k, 3))); $('#tot').textContent = 'CHF ' + shown; if (k < 1) requestAnimationFrame(step); };
+    reduce ? ($('#tot').textContent = 'CHF ' + (shown = total)) : requestAnimationFrame(step);
+  }
+  $('#types').addEventListener('click', e => { const b = e.target.closest('.tk'); if (!b) return; type = b.dataset.t; $$('.tk').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
+  $('#addons').addEventListener('change', e => { const c = e.target; c.checked ? adds.add(c.dataset.a) : adds.delete(c.dataset.a); calc(); });
+  $('#minus').addEventListener('click', () => { qty = Math.max(1, qty - 1); calc(); });
+  $('#plus').addEventListener('click', () => { qty = Math.min(10, qty + 1); calc(); });
+  $('#buy').addEventListener('click', () => { $('#msg').textContent = 'Demo: Nachtstrom ist fiktiv — es werden keine Tickets verkauft.'; toast('Nur eine Demo — kein echter Kauf.'); });
+  calc();
+
+  /* ---------- map ---------- */
+  const SPOTS = [[270,180,'#7B5CFF','Halle','Die grösste Bühne, überdacht. Headliner ab 22 Uhr.'],[760,200,'#FF3DA5','Kessel','Hart, laut, dunkel — Techno bis zum Morgen.'],[560,400,'#39F3E8','Ufer','Open-Air direkt am Fluss, Sunrise-Set am Sonntag.'],[880,450,'#FFC857','Garten','Ruhige Ecke mit Liegestühlen, House und Disco.'],[430,500,'#F2F0FF','Food Court','Zwölf Stände, alles auch vegan. Wasser gratis.'],[110,380,'#F2F0FF','Eingang & Info','Bändel, Schliessfächer, Erste Hilfe, Fundbüro.']];
+  $('#hsg').innerHTML = SPOTS.map((s, i) => `<g class="hs" tabindex="0" role="button" data-i="${i}" aria-label="${s[3]}"><circle class="pulse" cx="${s[0]}" cy="${s[1]}" r="12" fill="${s[2]}" opacity=".5"/><circle cx="${s[0]}" cy="${s[1]}" r="12" fill="${s[2]}"/><text x="${s[0] + 20}" y="${s[1] + 5}" fill="#F2F0FF" font-family="Manrope" font-weight="700" font-size="16">${s[3]}</text></g>`).join('');
+  const pick = i => { const s = SPOTS[i]; $('#mi').innerHTML = `<b style="color:${s[2]}">${s[3]}</b><p>${s[4]}</p>`; };
+  $('#hsg').addEventListener('click', e => { const g = e.target.closest('.hs'); if (g) pick(+g.dataset.i); });
+  $('#hsg').addEventListener('keydown', e => { const g = e.target.closest('.hs'); if (g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pick(+g.dataset.i); } });
+
+  /* ---------- sound (Web Audio, nur auf Klick) ---------- */
+  let ac = null, playing = false, timer = null, an = null, buf = null;
+  const btn = $('#snd'), bars = $$('#snd .eq b');
+  function beat(){
+    const now = ac.currentTime, spb = 60 / 124;
+    for (let i = 0; i < 4; i++){
+      const t = now + i * spb;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(an); o.start(t); o.stop(t + .4);
+      const hs = ac.createBufferSource(), hg = ac.createGain(), hp = ac.createBiquadFilter(); hs.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 7000;
+      hg.gain.setValueAtTime(.18, t + spb / 2); hg.gain.exponentialRampToValueAtTime(.001, t + spb / 2 + .06); hs.connect(hp).connect(hg).connect(an); hs.start(t + spb / 2); hs.stop(t + spb / 2 + .08);
+      const so = ac.createOscillator(), sg = ac.createGain(), lp = ac.createBiquadFilter(); so.type = 'sawtooth'; so.frequency.value = [55, 55, 65.4, 49][i]; lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(1600, t + spb * .4); lp.Q.value = 8;
+      sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(.12, t + .02); sg.gain.exponentialRampToValueAtTime(.001, t + spb * .9); so.connect(lp).connect(sg).connect(an); so.start(t); so.stop(t + spb);
+    }
+  }
+  btn.addEventListener('click', () => {
+    try{
+      if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 64; const mg = ac.createGain(); mg.gain.value = .5; an.connect(mg).connect(ac.destination);
+        buf = ac.createBuffer(1, ac.sampleRate * .1, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      playing = !playing; btn.setAttribute('aria-pressed', playing); $('#sndl').textContent = playing ? 'Sound aus' : 'Sound an';
+      if (playing){ ac.resume(); beat(); timer = setInterval(beat, 60 / 124 * 4 * 1000); meter(); } else { clearInterval(timer); level = 0; bars.forEach(b => b.style.height = '30%'); }
+    } catch (e){ toast('Sound wird in diesem Browser nicht unterstützt.'); }
+  });
+  const data = new Uint8Array(32);
+  function meter(){ if (!playing) return; an.getByteFrequencyData(data); level = data[1] / 255; bars.forEach((b, i) => b.style.height = (20 + data[i * 3 + 1] / 255 * 80) + '%'); requestAnimationFrame(meter); }
+
+  /* ---------- reveals ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  $$('.rv').forEach(el => io.observe(el));
+}
+</script>
+</body>
+</html>
