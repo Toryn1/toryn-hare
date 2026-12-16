@@ -328,8 +328,8 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
   <section class="works" id="arbeiten">
     <div class="wrap">
       <div class="sh">
-        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span><b>Farbefroh</b> ist echt und online. Kelpwire und Nachtstrom sind fiktive Eigenprojekte.</span></p></div>
-        <p class="lead rv rv2">Antippen für Details – die Konzept-Websites öffnen sich live zum Durchklicken.</p>
+        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span><b>Farbefroh</b> ist online – weitere Projekte folgen.</span></p></div>
+        <p class="lead rv rv2">Antippen für Details und Bilder.</p>
       </div>
       <div class="bento" id="bento"></div>
     </div>
@@ -472,17 +472,17 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
   /* ---------- works ---------- */
   const W = [
-    {sz:'s-xl', star:'Echtes Projekt', ext:'https://www.farbefroh.shop', k:'Online-Shop · Live', t:'Farbefroh — Graffiti-Magazin aus Zürich', img:'w-ff-mag01.jpg', pos:'50% 42%',
+    {sz:'s-xl', ext:'https://www.farbefroh.shop', k:'Online-Shop · Live', t:'Farbefroh — Graffiti-Magazin aus Zürich', img:'w-ff-mag01.jpg', pos:'50% 42%',
      d:'Online-Shop für Farbefroh, ein Graffiti-Magazin aus Zürich: Magazine und Sticker direkt bestellen, Warenkorb, Versand in die Schweiz oder gratis Abholung in Zürich. Ganz in Züritüütsch geschrieben, passend zur Szene.',
      m:[['Umfang','Konzept, Design, Website, Shop'],['Status','Online seit 2026'],['Adresse','farbefroh.shop']],
      link:'https://www.farbefroh.shop',
      g:[['w-ff-mag01.jpg','wide','Farbefroh Magazin 01'],['w-ff-mag02.jpg','tall','Farbefroh Magazin 02'],['w-ff-mobile.jpg','tall','Auf dem Handy'],['w-ff-shop.jpg','wide','Shop mit Magazinen und Stickern']]},
-    {sz:'s-half', site:'kelpwire.html', k:'Eigenprojekt · Website', t:'Kelpwire — Surfmarke', img:'w-kelp-hero.jpg', pos:'50% 30%',
+    {skip:true, sz:'s-half', site:'kelpwire.html', k:'Eigenprojekt · Website', t:'Kelpwire — Surfmarke', img:'w-kelp-hero.jpg', pos:'50% 30%',
      d:'Eine komplette, animierte Website für eine erfundene Kaltwasser-Surfmarke: Preloader, seitwärts fahrende Kollektion, Produkt-Ansichten mit Grössenwahl, Warenkorb, Suit Finder und Lookbook. Produktlinie und Fotos mit KI generiert.',
      m:[['Umfang','Konzept, Design, Website, Produktfotos'],['Tools','HTML, CSS, JavaScript, Higgsfield (KI-Bilder)'],['Hinweis','Fiktive Marke, keine echten Produkte']],
      link:'kelpwire.html',
      g:[['w-kelp-hero.jpg','wide','Startseite'],['w-kelp-coll.jpg','wide','Kollektion zum Durchscrollen'],['w-kelp-modal.jpg','','Produkt-Ansicht mit Grössenwahl'],['w-kelp-cart.jpg','','Warenkorb']]},
-    {sz:'s-half', site:'nachtstrom.html', k:'Eigenprojekt · Website', t:'Nachtstrom — Festival', img:'w-ns-hero.jpg',
+    {skip:true, sz:'s-half', site:'nachtstrom.html', k:'Eigenprojekt · Website', t:'Nachtstrom — Festival', img:'w-ns-hero.jpg',
      d:'Website für ein erfundenes Festival für elektronische Musik: generativer WebGL-Hintergrund, der auf die Maus reagiert, Countdown, Lineup mit Farb-Glow, Timetable mit „Mein Plan“ und Überschneidungs-Warnung, Ticket-Konfigurator mit Live-Preis, interaktiver Geländeplan und ein Beat auf Knopfdruck.',
      m:[['Umfang','Konzept, Design, Website'],['Tools','HTML, CSS, JavaScript, WebGL, Web Audio'],['Hinweis','Fiktives Festival, findet nicht statt']],
      link:'nachtstrom.html',
@@ -495,7 +495,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
      d:'Plakat für den Launch einer neuen Kollektion: Produkte freigestellt und dynamisch angeordnet, typografisch im Swiss Style. Gestaltet mit KI (Higgsfield).',
      m:[['Format','Plakat, Hochformat'],['Tools','Higgsfield (KI)'],['Hinweis','Fiktive Marke']], link:'',
      g:[['w-flyer-drop.jpg','','Plakat']]},
-    {sz:'s-w', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-site.jpg', pos:'50% 40%',
+    {sz:'s-w', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-cover.jpg', pos:'50% 50%',
      d:'Die Website von Hare Media: Preloader, Tempo-Linien im Hero, die auf die Maus reagieren, Laufbänder, die mit dem Scrollen anziehen, Arbeiten im Bento-Raster mit Live-Ansicht und ein Anfrageformular. Auf Computer und Handy optimiert.',
      m:[['Umfang','Konzept, Text, Design, Website'],['Jahr','2026']], link:'',
      g:[['w-hm-site.jpg','wide','Startseite'],['w-hm-mobile.jpg','','Auf dem Handy']]},
