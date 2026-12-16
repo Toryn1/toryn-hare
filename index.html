@@ -158,6 +158,8 @@ section{padding:clamp(80px,11vw,150px) 0}
 .tile.s-l{grid-column:span 4;aspect-ratio:4/3.3}
 .tile.s-m{grid-column:span 2}
 .tile.s-h{grid-column:span 3;aspect-ratio:4/5}
+.tile.s-half{grid-column:span 3;aspect-ratio:4/3}
+.tile.s-w{grid-column:span 6;aspect-ratio:16/5}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%);z-index:1;pointer-events:none}
 .tile .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 24px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
@@ -171,7 +173,7 @@ section{padding:clamp(80px,11vw,150px) 0}
 .tile:hover .go,.tile:focus-visible .go{transform:none;opacity:1}
 .tile:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 @media (hover:none){.tile .go{transform:none;opacity:1}}
-@media (max-width:760px){.tile.s-xl,.tile.s-l,.tile.s-m{grid-column:span 6;aspect-ratio:4/3}.tile.s-h{grid-column:span 3;aspect-ratio:3/4}}
+@media (max-width:760px){.tile.s-xl,.tile.s-l,.tile.s-m,.tile.s-half,.tile.s-w{grid-column:span 6;aspect-ratio:4/3}.tile.s-h{grid-column:span 3;aspect-ratio:3/4}}
 
 /* ---------- manifest ---------- */
 .mani{padding-block:clamp(90px,13vw,180px)}
@@ -196,7 +198,7 @@ section{padding:clamp(80px,11vw,150px) 0}
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,6vw,90px);align-items:center}
 .about .ph{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/5;background:var(--grey)}
-.about .ph img{width:100%;height:100%;object-fit:cover;object-position:40% 20%;clip-path:inset(100% 0 0 0);transform:scale(1.15);transition:clip-path 1.3s var(--ease),transform 1.6s var(--ease)}
+.about .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;clip-path:inset(100% 0 0 0);transform:scale(1.15);transition:clip-path 1.3s var(--ease),transform 1.6s var(--ease)}
 .about .ph.in img{clip-path:inset(0);transform:scale(1)}
 .about .ph .badge{position:absolute;left:16px;bottom:16px;background:#fff;border-radius:2px;padding:7px 12px;font-size:13.5px;font-weight:600}
 .about h2{font-size:clamp(34px,4.4vw,60px);margin-bottom:22px}
@@ -262,6 +264,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 .pv-gal figure:nth-child(2){transition-delay:.1s}.pv-gal figure:nth-child(3){transition-delay:.2s}.pv-gal figure:nth-child(4){transition-delay:.3s}
 .pv-gal figure.wide{grid-column:1/-1}
 .pv-gal img{width:100%;display:block}
+.pv-gal figure.tall img{aspect-ratio:3/4;object-fit:cover;object-position:50% 0}
 .pv-gal figure.dark{background:var(--black);display:grid;place-items:center;padding:10%}
 .pv-gal figcaption{font-size:13px;color:var(--soft);padding:8px 10px}
 .swatches{display:flex;flex-wrap:wrap;gap:10px;padding:24px}
@@ -325,8 +328,8 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
   <section class="works" id="arbeiten">
     <div class="wrap">
       <div class="sh">
-        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span><b>Eigenprojekte</b> — Kelpwire und Nachtstrom sind fiktiv, keine Kundenarbeit.</span></p></div>
-        <p class="lead rv rv2">Websites öffnen sich live — einfach antippen und durchklicken.</p>
+        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span><b>Farbefroh</b> ist echt und online. Kelpwire und Nachtstrom sind fiktive Eigenprojekte.</span></p></div>
+        <p class="lead rv rv2">Antippen für Details – die Konzept-Websites öffnen sich live zum Durchklicken.</p>
       </div>
       <div class="bento" id="bento"></div>
     </div>
@@ -469,12 +472,17 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
   /* ---------- works ---------- */
   const W = [
-    {sz:'s-xl', star:'Highlight', site:'kelpwire.html', k:'Eigenprojekt · Website', t:'Kelpwire — Surfmarke', img:'w-kelp-hero.jpg', pos:'50% 30%',
+    {sz:'s-xl', star:'Echtes Projekt', ext:'https://www.farbefroh.shop', k:'Online-Shop · Live', t:'Farbefroh — Graffiti-Magazin aus Zürich', img:'w-ff-mag01.jpg', pos:'50% 42%',
+     d:'Online-Shop für Farbefroh, ein Graffiti-Magazin aus Zürich: Magazine und Sticker direkt bestellen, Warenkorb, Versand in die Schweiz oder gratis Abholung in Zürich. Ganz in Züritüütsch geschrieben, passend zur Szene.',
+     m:[['Umfang','Konzept, Design, Website, Shop'],['Status','Online seit 2026'],['Adresse','farbefroh.shop']],
+     link:'https://www.farbefroh.shop',
+     g:[['w-ff-mag01.jpg','wide','Farbefroh Magazin 01'],['w-ff-mag02.jpg','tall','Farbefroh Magazin 02'],['w-ff-mobile.jpg','tall','Auf dem Handy'],['w-ff-shop.jpg','wide','Shop mit Magazinen und Stickern']]},
+    {sz:'s-half', site:'kelpwire.html', k:'Eigenprojekt · Website', t:'Kelpwire — Surfmarke', img:'w-kelp-hero.jpg', pos:'50% 30%',
      d:'Eine komplette, animierte Website für eine erfundene Kaltwasser-Surfmarke: Preloader, seitwärts fahrende Kollektion, Produkt-Ansichten mit Grössenwahl, Warenkorb, Suit Finder und Lookbook. Produktlinie und Fotos mit KI generiert.',
      m:[['Umfang','Konzept, Design, Website, Produktfotos'],['Tools','HTML, CSS, JavaScript, Higgsfield (KI-Bilder)'],['Hinweis','Fiktive Marke, keine echten Produkte']],
      link:'kelpwire.html',
      g:[['w-kelp-hero.jpg','wide','Startseite'],['w-kelp-coll.jpg','wide','Kollektion zum Durchscrollen'],['w-kelp-modal.jpg','','Produkt-Ansicht mit Grössenwahl'],['w-kelp-cart.jpg','','Warenkorb']]},
-    {sz:'s-l', site:'nachtstrom.html', k:'Eigenprojekt · Website', t:'Nachtstrom — Festival', img:'w-ns-hero.jpg',
+    {sz:'s-half', site:'nachtstrom.html', k:'Eigenprojekt · Website', t:'Nachtstrom — Festival', img:'w-ns-hero.jpg',
      d:'Website für ein erfundenes Festival für elektronische Musik: generativer WebGL-Hintergrund, der auf die Maus reagiert, Countdown, Lineup mit Farb-Glow, Timetable mit „Mein Plan“ und Überschneidungs-Warnung, Ticket-Konfigurator mit Live-Preis, interaktiver Geländeplan und ein Beat auf Knopfdruck.',
      m:[['Umfang','Konzept, Design, Website'],['Tools','HTML, CSS, JavaScript, WebGL, Web Audio'],['Hinweis','Fiktives Festival, findet nicht statt']],
      link:'nachtstrom.html',
@@ -487,7 +495,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
      d:'Plakat für den Launch einer neuen Kollektion: Produkte freigestellt und dynamisch angeordnet, typografisch im Swiss Style. Gestaltet mit KI (Higgsfield).',
      m:[['Format','Plakat, Hochformat'],['Tools','Higgsfield (KI)'],['Hinweis','Fiktive Marke']], link:'',
      g:[['w-flyer-drop.jpg','','Plakat']]},
-    {sz:'s-m', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-site.jpg', pos:'0% 0%',
+    {sz:'s-w', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-site.jpg', pos:'50% 40%',
      d:'Die Website von Hare Media: Preloader, Tempo-Linien im Hero, die auf die Maus reagieren, Laufbänder, die mit dem Scrollen anziehen, Arbeiten im Bento-Raster mit Live-Ansicht und ein Anfrageformular. Auf Computer und Handy optimiert.',
      m:[['Umfang','Konzept, Text, Design, Website'],['Jahr','2026']], link:'',
      g:[['w-hm-site.jpg','wide','Startseite'],['w-hm-mobile.jpg','','Auf dem Handy']]},
@@ -499,7 +507,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
   const bento = $('#bento');
   bento.innerHTML = W.map((w, i) => `<article class="tile ${w.sz}" tabindex="0" role="button" data-i="${i}"${w.site ? ' data-site="1"' : ''} aria-label="${w.t} ${w.site ? 'live ansehen' : 'öffnen'}" style="transition-delay:${(i % 3) * .1}s">
-      ${w.star ? `<span class="star">${w.star}</span>` : ''}${w.site ? '<span class="livebadge">Live ansehen</span>' : ''}<img src="${w.img}" alt="" loading="lazy" style="object-position:${w.pos || '50% 50%'}">
+      ${w.star ? `<span class="star">${w.star}</span>` : ''}${w.site ? '<span class="livebadge">Live ansehen</span>' : w.ext ? '<span class="livebadge">Online</span>' : ''}<img src="${w.img}" alt="" loading="lazy" style="object-position:${w.pos || '50% 50%'}">
       <div class="cap"><div><small>${w.k}</small><h3>${w.t}</h3></div><span class="go" aria-hidden="true">${w.site ? 'Live ansehen →' : 'Öffnen →'}</span></div></article>`).join('');
 
   /* project view */
@@ -511,7 +519,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
       ? `<figure class="${cls}"><div class="swatches"><span style="background:#1B1B1B;color:#fff">Hare Schwarz<br>#1B1B1B</span><span style="background:#E4572E;color:#fff">Hare Orange<br>#E4572E</span><span style="background:#F4F3EF">Hellgrau<br>#F4F3EF</span><span style="background:#141414;color:#fff">Tinte<br>#141414</span></div></figure>`
       : `<figure class="${cls}"><img src="${src}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`).join('');
     pv.innerHTML = `<div class="pv-bar"><button class="iconbtn" type="button" data-x>✕ Schliessen</button><div class="nav2"><button class="iconbtn" type="button" data-p aria-label="Vorheriges Projekt">←</button><button class="iconbtn" type="button" data-n aria-label="Nächstes Projekt">→</button></div></div>
-      <div class="pv-in"><div class="pv-top"><div><p class="kicker">${pad(cur2 + 1)} · ${w.k}</p><h2 id="pvt">${w.t}</h2><p>${w.d}</p>${w.site ? '<button class="btn btn-o" type="button" data-live>Website live ansehen</button>' : ''}</div>
+      <div class="pv-in"><div class="pv-top"><div><p class="kicker">${pad(cur2 + 1)} · ${w.k}</p><h2 id="pvt">${w.t}</h2><p>${w.d}</p>${w.site ? '<button class="btn btn-o" type="button" data-live>Website live ansehen</button>' : ''}${w.ext ? `<a class="btn btn-o" href="${w.ext}" target="_blank" rel="noopener">Website besuchen ↗</a>` : ''}</div>
       <dl>${w.m.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl></div><div class="pv-gal">${gal}</div></div>`;
     pv.setAttribute('aria-labelledby', 'pvt');
     pv.querySelector('[data-x]').onclick = closeW;
