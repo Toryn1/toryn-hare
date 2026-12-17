@@ -88,6 +88,14 @@ h3{font-weight:600;font-size:19px;line-height:1.35}
   .nav .logo img{height:34px}
 }
 
+.sw{display:inline-flex;align-items:stretch;border:1.5px solid var(--fg);text-decoration:none;font:600 13px 'Inter',Arial,sans-serif;color:var(--fg);margin-left:auto;margin-right:12px}
+.sw span{display:flex;align-items:center;gap:6px;padding:0 11px;min-height:40px;transition:background .25s ease,color .25s ease}
+.sw .on{background:var(--fg);color:#fff}
+.sw:hover span:not(.on){background:var(--o2,#E4572E);color:#fff}
+.sw img{width:14px;height:auto}
+#wildwipe{position:fixed;inset:0;z-index:300;background:#E4572E;clip-path:circle(0% at var(--wx,90%) var(--wy,5%));transition:clip-path .8s cubic-bezier(.8,0,.2,1);pointer-events:none}
+#wildwipe.go{clip-path:circle(160% at var(--wx,90%) var(--wy,5%));pointer-events:auto}
+@media (max-width:900px){.sw{margin-right:6px}.sw span{padding:0 9px;min-height:38px}}
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0 60px}
 #speed{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 20%,rgba(0,0,0,.25) 50%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 20%,rgba(0,0,0,.25) 50%,rgba(0,0,0,.25))}
@@ -267,6 +275,46 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 .pv-gal figure.tall img{aspect-ratio:3/4;object-fit:cover;object-position:50% 0}
 .pv-gal figure.dark{background:var(--black);display:grid;place-items:center;padding:10%}
 .pv-gal figcaption{font-size:13px;color:var(--soft);padding:8px 10px}
+.pv-gal figure video{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:#111}
+.pv-gal figure.tall video{aspect-ratio:3/4}
+.pv-gal figure.white{background:#fff;border:1px solid var(--line)}
+.ss{position:relative;height:min(76vh,780px);min-height:420px;background:#141414;border-radius:4px;overflow:hidden;margin:0 0 clamp(28px,4vw,48px);isolation:isolate;user-select:none}
+.ss .sl{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.ss .sl.on{opacity:1;pointer-events:auto}
+.ss .bgb{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45);transform:scale(1.1)}
+.ss .sl.light .bgb{filter:none;background:#fff!important}
+.ss.lt{box-shadow:inset 0 0 0 1px var(--line)}
+.ss .sl.light img{top:12%;left:14%;width:72%;height:64%}
+.ss.lt .bars i{background:rgba(0,0,0,.12)}.ss.lt .bars i b{background:#1B1B1B}.ss.lt .pp{background:rgba(0,0,0,.65)}.ss.lt .nb{color:#1B1B1B}
+.ss .sl img,.ss .sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.04);transition:transform 6s linear}
+.ss .sl.on img,.ss .sl.on video{transform:scale(1)}
+.ss .info{position:absolute;left:clamp(14px,3vw,32px);bottom:clamp(14px,3vw,32px);z-index:3;max-width:min(420px,80%);background:#fff;color:var(--ink);padding:16px 20px 18px;border-radius:3px;box-shadow:0 18px 40px rgba(0,0,0,.25);opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s var(--ease)}
+.ss .sl.on .info{opacity:1;transform:none;transition-delay:.45s}
+.ss .info small{display:block;font-size:12px;font-weight:600;color:var(--accent);margin-bottom:4px;letter-spacing:.02em}
+.ss .info b{display:block;font-size:clamp(18px,1.8vw,22px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.ss .info span{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.ss .credit2{position:absolute;right:14px;bottom:12px;z-index:3;font-size:11.5px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:2px}
+.ss .bars{position:absolute;left:12px;right:12px;top:12px;z-index:4;display:flex;gap:4px}
+.ss .bars i{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden}
+.ss .bars i b{display:block;height:100%;width:0;background:#fff}
+.ss .bars i.done b{width:100%}
+.ss .nb{position:absolute;top:0;bottom:0;width:22%;z-index:2;background:none;border:0;cursor:pointer;color:#fff;font-size:26px;display:flex;align-items:center;padding:0 16px;opacity:0;transition:opacity .3s ease}
+.ss:hover .nb{opacity:.9}.ss .nb.pr{left:0;justify-content:flex-start}.ss .nb.nx{right:0;justify-content:flex-end}
+.ss .pp{position:absolute;right:12px;top:26px;z-index:4;background:rgba(0,0,0,.4);color:#fff;border:0;border-radius:2px;font:600 12px 'Inter',sans-serif;padding:5px 9px;cursor:pointer}
+@media (max-width:760px){.ss{height:72vh}.ss .nb{opacity:.7;font-size:22px}.ss .info{top:52px;bottom:auto;max-width:calc(100% - 28px)}}
+.pv-steps{display:grid;gap:clamp(40px,5vw,72px);margin:clamp(20px,4vw,48px) 0 clamp(48px,7vw,96px)}
+.pstep{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.pstep .ptxt{position:sticky;top:96px}
+.pstep .pn{display:block;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.pstep h3{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.025em;line-height:1.1;margin-bottom:12px}
+.pstep p{color:var(--soft);margin:0}
+.pstep .pv-gal figure{opacity:1;transform:none}
+.pstep .pv-gal figure:not(.wide) img,.pstep .pv-gal figure:not(.wide) video{aspect-ratio:3/4;object-fit:cover}
+.pstep .pv-gal figure.fit:not(.wide) img{object-fit:contain;background:#ECEBE6}
+.pstep .pv-gal figure.white:not(.wide) img{object-fit:contain;padding:6%;background:#fff}
+.tile .credit{position:absolute;left:18px;top:18px;z-index:2;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.8);background:rgba(0,0,0,.35);padding:4px 8px;border-radius:2px}
+@media (max-width:760px){.pstep{grid-template-columns:1fr}.pstep .ptxt{position:static}}
+
 .swatches{display:flex;flex-wrap:wrap;gap:10px;padding:24px}
 .swatches span{flex:1 1 120px;border-radius:2px;padding:56px 12px 10px;font-size:13px;border:1px solid var(--line)}
 @media (max-width:760px){.pv-top{grid-template-columns:1fr}.pv-gal{grid-template-columns:1fr}}
@@ -289,13 +337,14 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
 <div id="pre" aria-hidden="true"><div class="in"><img src="logo-gestapelt-negativ.svg" alt=""><div class="bar"><i id="pbar"></i></div><b id="pnum">0</b></div></div>
 <div id="cur" aria-hidden="true"></div>
+<div id="wildwipe" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap">
     <div class="bar">
       <a class="logo" href="#top" aria-label="Hare Media — zum Anfang"><img src="logo-quer-positiv.svg" alt="Hare Media" width="901" height="260"></a>
       <nav aria-label="Hauptnavigation" id="dnav"><a href="#leistungen">Leistungen</a><a href="#arbeiten">Arbeiten</a><a href="#ablauf">Ablauf</a><a href="#ueber">Über</a></nav>
-      <a class="btn btn-o" href="#anfrage" data-cur="Los">Anfrage</a>
+      <a class="sw" href="wild.html" id="wildsw" aria-label="Zur wilden Version der Website wechseln"><span class="on">Normal</span><span>Wild</span></a><a class="btn btn-o" href="#anfrage" data-cur="Los">Anfrage</a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span><b class="sr">Menü</b></button>
     </div>
     <nav class="mnav" id="mnav" aria-label="Menü"><a href="#leistungen">Leistungen</a><a href="#arbeiten">Arbeiten</a><a href="#ablauf">Ablauf</a><a href="#ueber">Über</a><a href="#anfrage">Anfrage</a></nav>
@@ -328,7 +377,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
   <section class="works" id="arbeiten">
     <div class="wrap">
       <div class="sh">
-        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span><b>Farbefroh</b> ist online – weitere Projekte folgen.</span></p></div>
+        <div><h2 class="rv">Arbeiten</h2><p class="note rv rv2">ⓘ <span>Kundenprojekte und Eigenprojekte – weitere folgen.</span></p></div>
         <p class="lead rv rv2">Antippen für Details und Bilder.</p>
       </div>
       <div class="bento" id="bento"></div>
@@ -495,7 +544,25 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
      d:'Plakat für den Launch einer neuen Kollektion: Produkte freigestellt und dynamisch angeordnet, typografisch im Swiss Style. Gestaltet mit KI (Higgsfield).',
      m:[['Format','Plakat, Hochformat'],['Tools','Higgsfield (KI)'],['Hinweis','Fiktive Marke']], link:'',
      g:[['w-flyer-drop.jpg','','Plakat']]},
-    {sz:'s-w', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-cover.jpg', pos:'50% 50%',
+    {sz:'s-half', credit:'Foto: Pyramis Studio', k:'Eigenprojekt · Branding & Merch', t:'Paradise District 7/8 — Crew-Merch', img:'w-pd-s8.jpg', pos:'55% 30%',
+     d:'Paradise ist eine Freundesgruppe aus dem Kreis 7 und 8 in Zürich. Logo, Illustration und Merch habe ich selbst gestaltet.',
+     m:[['Umfang','Konzept, Logo, Illustration, Merch-Design'],['Produktion','Extern bei einem Textilhändler'],['Studiofotos','Pyramis Studio']],
+     show:[
+      {src:'w-pd-logo-a.jpg', light:1, s:'01 · Logo', b:'Logo', t:'Wortmarke mit Stern und Schweif'},
+      {src:'w-pd-illu.jpg', s:'02 · Illustration', b:'Tram 7/8 Richtung Paradise', t:'Mit der Alten Kirche Witikon und dem See'},
+      {src:'w-pd-pier.jpg', s:'02 · Illustration', b:'Als Rückenprint', t:'Am See'},
+      {src:'w-pd-fishing.jpg', light:1, s:'03 · Fishing Club', b:'Das Abzeichen', t:'Für alle, die zusammen fischen gehen'},
+      {src:'w-pd-pike.jpg', s:'03 · Fishing Club', b:'Am Wasser'},
+      {src:'w-pd-test.mp4', poster:'w-pd-close.jpg', d:12000, s:'04 · Produktion', b:'Wassertest', t:'Produziert bei einem Textilhändler'},
+      {src:'w-pd-close.jpg', s:'04 · Produktion', b:'Frontprint'},
+      {src:'w-pd-fire.jpg', s:'04 · Produktion', b:'Jacke'},
+      {src:'w-pd-s8.jpg', s:'05 · Shooting', b:'Studio', c:'Foto: Pyramis Studio'},
+      {src:'w-pd-s2.jpg', s:'05 · Shooting', b:'Studio', c:'Foto: Pyramis Studio'},
+      {src:'w-pd-s5.jpg', s:'05 · Shooting', b:'Studio', c:'Foto: Pyramis Studio'},
+      {src:'w-pd-s6.jpg', s:'05 · Shooting', b:'Studio', c:'Foto: Pyramis Studio'}
+     ],
+     link:'', g:[]},
+    {sz:'s-half', k:'Eigenes Projekt · Website', t:'Hare Media — diese Website', img:'w-hm-cover.jpg', pos:'50% 50%',
      d:'Die Website von Hare Media: Preloader, Tempo-Linien im Hero, die auf die Maus reagieren, Laufbänder, die mit dem Scrollen anziehen, Arbeiten im Bento-Raster mit Live-Ansicht und ein Anfrageformular. Auf Computer und Handy optimiert.',
      m:[['Umfang','Konzept, Text, Design, Website'],['Jahr','2026']], link:'',
      g:[['w-hm-site.jpg','wide','Startseite'],['w-hm-mobile.jpg','','Auf dem Handy']]},
@@ -507,7 +574,7 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
   const bento = $('#bento');
   bento.innerHTML = W.map((w, i) => `<article class="tile ${w.sz}" tabindex="0" role="button" data-i="${i}"${w.site ? ' data-site="1"' : ''} aria-label="${w.t} ${w.site ? 'live ansehen' : 'öffnen'}" style="transition-delay:${(i % 3) * .1}s">
-      ${w.star ? `<span class="star">${w.star}</span>` : ''}${w.site ? '<span class="livebadge">Live ansehen</span>' : w.ext ? '<span class="livebadge">Online</span>' : ''}<img src="${w.img}" alt="" loading="lazy" style="object-position:${w.pos || '50% 50%'}">
+      ${w.star ? `<span class="star">${w.star}</span>` : ''}${w.credit ? `<span class="credit">${w.credit}</span>` : ''}${w.site ? '<span class="livebadge">Live ansehen</span>' : w.ext ? '<span class="livebadge">Online</span>' : ''}<img src="${w.img}" alt="" loading="lazy" style="object-position:${w.pos || '50% 50%'}">
       <div class="cap"><div><small>${w.k}</small><h3>${w.t}</h3></div><span class="go" aria-hidden="true">${w.site ? 'Live ansehen →' : 'Öffnen →'}</span></div></article>`).join('');
 
   /* project view */
@@ -515,21 +582,41 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
   let cur2 = 0, back = null;
   function fillW(i){
     cur2 = (i + W.length) % W.length; const w = W[cur2];
-    const gal = w.g.map(([src, cls, cap]) => src === 'swatch'
+    const fig = ([src, cls, cap]) => src === 'swatch'
       ? `<figure class="${cls}"><div class="swatches"><span style="background:#1B1B1B;color:#fff">Hare Schwarz<br>#1B1B1B</span><span style="background:#E4572E;color:#fff">Hare Orange<br>#E4572E</span><span style="background:#F4F3EF">Hellgrau<br>#F4F3EF</span><span style="background:#141414;color:#fff">Tinte<br>#141414</span></div></figure>`
-      : `<figure class="${cls}"><img src="${src}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`).join('');
+      : /\.mp4$/.test(src) ? `<figure class="${cls}"><video src="${src}" autoplay muted loop playsinline preload="metadata" aria-label="${cap}"></video><figcaption>${cap}</figcaption></figure>`
+      : `<figure class="${cls}"><img src="${src}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
+    const gal = w.g.map(fig).join('');
+    const show = w.show ? `<div class="ss" tabindex="0" aria-roledescription="Diashow" aria-label="${w.t}"><div class="bars">${w.show.map(() => '<i><b></b></i>').join('')}</div><button class="pp" type="button" data-pp>Pause</button>${w.show.map((sl, k) => { const vid = /\.mp4$/.test(sl.src); return `<div class="sl${sl.light ? ' light' : ''}${k === 0 ? ' on' : ''}" data-d="${sl.d || 5200}"><div class="bgb" style="background-image:url('${vid ? (sl.poster || '') : sl.src}')"></div>${vid ? `<video src="${sl.src}" muted loop playsinline preload="metadata"></video>` : `<img src="${sl.src}" alt="${sl.b}"${k > 1 ? ' loading="lazy"' : ''}>`}<div class="info"><small>${sl.s}</small><b>${sl.b}</b>${sl.t ? `<span>${sl.t}</span>` : ''}</div>${sl.c ? `<span class="credit2">${sl.c}</span>` : ''}</div>`; }).join('')}<button class="nb pr" type="button" data-sp aria-label="Vorheriges Bild">←</button><button class="nb nx" type="button" data-sn aria-label="Nächstes Bild">→</button></div>` : '';
+    const steps = w.steps && !w.show ? `<div class="pv-steps">${w.steps.map((st, k) => `<div class="pstep"><div class="ptxt"><span class="pn">${pad(k + 1)}</span><h3>${st.h}</h3><p>${st.p}</p></div><div class="pv-gal">${st.g.map(fig).join('')}</div></div>`).join('')}</div>` : '';
     pv.innerHTML = `<div class="pv-bar"><button class="iconbtn" type="button" data-x>✕ Schliessen</button><div class="nav2"><button class="iconbtn" type="button" data-p aria-label="Vorheriges Projekt">←</button><button class="iconbtn" type="button" data-n aria-label="Nächstes Projekt">→</button></div></div>
-      <div class="pv-in"><div class="pv-top"><div><p class="kicker">${pad(cur2 + 1)} · ${w.k}</p><h2 id="pvt">${w.t}</h2><p>${w.d}</p>${w.site ? '<button class="btn btn-o" type="button" data-live>Website live ansehen</button>' : ''}${w.ext ? `<a class="btn btn-o" href="${w.ext}" target="_blank" rel="noopener">Website besuchen ↗</a>` : ''}</div>
-      <dl>${w.m.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl></div><div class="pv-gal">${gal}</div></div>`;
+      <div class="pv-in">${show}<div class="pv-top"><div><p class="kicker">${pad(cur2 + 1)} · ${w.k}</p><h2 id="pvt">${w.t}</h2><p>${w.d}</p>${w.site ? '<button class="btn btn-o" type="button" data-live>Website live ansehen</button>' : ''}${w.ext ? `<a class="btn btn-o" href="${w.ext}" target="_blank" rel="noopener">Website besuchen ↗</a>` : ''}</div>
+      <dl>${w.m.map(m => `<dt>${m[0]}</dt><dd>${m[1]}</dd>`).join('')}</dl></div>${steps}${gal ? `<div class="pv-gal">${gal}</div>` : ''}</div>`;
     pv.setAttribute('aria-labelledby', 'pvt');
+    initShow(pv.querySelector('.ss'));
     pv.querySelector('[data-x]').onclick = closeW;
     pv.querySelector('[data-p]').onclick = () => swapW(cur2 - 1);
     pv.querySelector('[data-n]').onclick = () => swapW(cur2 + 1);
     const lb = pv.querySelector('[data-live]'); if (lb) lb.onclick = () => { const k = cur2; closeW(); openLive(k); };
   }
+  let ssStop = () => {};
+  function initShow(root){
+    ssStop(); if (!root) return;
+    const sls = [...root.querySelectorAll('.sl')], bars = [...root.querySelectorAll('.bars b')], pp = root.querySelector('[data-pp]');
+    let k = 0, t0 = performance.now(), paused = reduceM, raf = 0, acc = 0;
+    const go = n => { const v0 = sls[k].querySelector('video'); v0 && v0.pause(); sls[k].classList.remove('on'); k = (n + sls.length) % sls.length; sls[k].classList.add('on'); root.classList.toggle('lt', sls[k].classList.contains('light')); const v = sls[k].querySelector('video'); if (v){ v.currentTime = 0; v.play().catch(() => {}); } bars.forEach((b, j) => { b.parentNode.classList.toggle('done', j < k); b.style.width = j < k ? '100%' : '0'; }); acc = 0; t0 = performance.now(); };
+    const tick = now => { if (!paused){ const d = +sls[k].dataset.d; const p = Math.min(1, (acc + now - t0) / d); bars[k].style.width = (p * 100) + '%'; if (p >= 1) go(k + 1); } raf = requestAnimationFrame(tick); };
+    const setP = v => { if (paused && !v) t0 = performance.now(); else if (!paused && v) acc += performance.now() - t0; paused = v; pp.textContent = v ? 'Play' : 'Pause'; };
+    root.querySelector('[data-sn]').onclick = () => go(k + 1); root.querySelector('[data-sp]').onclick = () => go(k - 1);
+    pp.onclick = () => setP(!paused);
+    root.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.stopPropagation(); go(k + 1); } if (e.key === 'ArrowLeft'){ e.stopPropagation(); go(k - 1); } });
+    let sx = null; root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true}); root.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(k + (dx < 0 ? 1 : -1)); sx = null; });
+    pp.textContent = paused ? 'Play' : 'Pause'; go(0); raf = requestAnimationFrame(tick);
+    ssStop = () => { cancelAnimationFrame(raf); sls.forEach(s => { const v = s.querySelector('video'); v && v.pause(); }); ssStop = () => {}; };
+  }
   function showW(i){ back = document.activeElement; fillW(i); pv.scrollTop = 0; pv.classList.add('on'); pv.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; pv.querySelector('[data-x]').focus(); }
   function swapW(i){ pv.classList.remove('on'); setTimeout(() => { fillW(i); pv.scrollTop = 0; pv.classList.add('on'); pv.querySelector('[data-x]').focus(); }, reduceM ? 0 : 450); }
-  function closeW(){ pv.classList.remove('on'); pv.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; back && back.focus && back.focus(); }
+  function closeW(){ ssStop(); pv.classList.remove('on'); pv.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; back && back.focus && back.focus(); }
 
   /* live viewer */
   const lv = document.createElement('div'); lv.className = 'lv'; lv.setAttribute('role', 'dialog'); lv.setAttribute('aria-modal', 'true'); lv.setAttribute('aria-hidden', 'true'); document.body.appendChild(lv);
@@ -563,6 +650,11 @@ footer{padding:50px 0 0;overflow:hidden;background:var(--bg2)}
 
   /* ---------- footer giant ---------- */
   $('#giant').innerHTML = 'Hare'.split('').map(c => `<span>${c}</span>`).join('') + ' ' + 'Media'.split('').map(c => `<span class="m">${c}</span>`).join('');
+
+  /* ---------- wild mode switch ---------- */
+  const wsw = $('#wildsw'), ww = $('#wildwipe');
+  wsw.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const r = wsw.getBoundingClientRect(); ww.style.setProperty('--wx', (r.left + r.width * .75) + 'px'); ww.style.setProperty('--wy', (r.top + r.height / 2) + 'px'); ww.classList.add('go'); setTimeout(() => location.href = 'wild.html', reduceM ? 0 : 700); });
+  addEventListener('pageshow', e => { if (e.persisted) ww.classList.remove('go'); });
 
   /* ---------- form ---------- */
   const f = $('#f'), msg = $('#msg');

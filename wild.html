@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hare Media — Wild Mode</title>
+<meta name="description" content="Die wilde Version von Hare Media.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Kanit:ital,wght@1,800;1,900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B0C;--fg:#F4F3EF;--o:#E4572E;--p:#D86BE0;--v:#7B3FE4;--line:rgba(244,243,239,.14);--k:'Kanit','Arial Black',sans-serif;--m:'JetBrains Mono',ui-monospace,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Inter',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;-webkit-user-drag:none}
+a{color:inherit}button{font:inherit;color:inherit}
+::selection{background:var(--o);color:#000}
+.k{font-family:var(--k);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.85}
+.mono{font-family:var(--m);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+
+#wipe{position:fixed;inset:0;z-index:200;background:var(--o);clip-path:circle(150% at 100% 0);transition:clip-path 1s cubic-bezier(.8,0,.2,1);pointer-events:none;display:grid;place-items:center}
+#wipe.out{clip-path:circle(0% at 100% 0)}
+#wipe.in{clip-path:circle(150% at 100% 0);pointer-events:auto}
+#wipe img{width:90px;animation:hop .45s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-14px) rotate(-8deg)}}
+
+#fx{position:fixed;inset:0;z-index:95;pointer-events:none}
+#cur{position:fixed;left:0;top:0;z-index:96;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;transition:width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease)}
+#cur.big{width:110px;height:110px;margin:-55px 0 0 -55px}
+#cur.spray{width:18px;height:18px;margin:-9px 0 0 -9px}
+@media (hover:none),(pointer:coarse){#cur{display:none}}
+
+.top{position:fixed;left:0;right:0;top:0;z-index:80;display:flex;justify-content:space-between;align-items:center;padding:14px max(3vw,16px);mix-blend-mode:difference;pointer-events:none}
+.top > *{pointer-events:auto}
+.top .brand img{height:34px}
+.sw{display:flex;border:1.5px solid #fff;color:#fff;text-decoration:none;font:600 13px 'Inter',sans-serif}
+.sw span{padding:9px 12px;transition:background .25s ease,color .25s ease}
+.sw .on{background:#fff;color:#000}
+.sw:hover span:not(.on){background:rgba(255,255,255,.18)}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;cursor:crosshair}
+#field{position:absolute;inset:0;width:100%;height:100%}
+.hero .hint{position:absolute;left:0;right:0;bottom:max(4vh,22px);z-index:3;text-align:center;color:rgba(244,243,239,.5)}
+
+/* marquee */
+.mq{overflow:hidden;background:var(--o);color:#000;transform:rotate(-3deg) scale(1.06);margin:30px 0 0;position:relative;z-index:2}
+.mq .tr{display:flex;width:max-content;gap:40px;padding:14px 0;font-size:clamp(34px,5vw,76px);will-change:transform}
+.mq.b{background:var(--fg);transform:rotate(2deg) scale(1.06);margin-top:-36px;z-index:1}
+.mq i{font-style:normal}
+
+/* section heads */
+.tag{position:absolute;z-index:6;left:max(3vw,16px);top:84px;display:flex;align-items:center;gap:12px}
+.tag b{font-family:var(--k);font-style:italic;font-weight:900;font-size:13px;background:var(--fg);color:#000;padding:4px 8px}
+.go{display:inline-block;text-decoration:none;font:600 14px 'Inter',sans-serif;border:1.5px solid currentColor;padding:10px 14px;transition:background .2s ease,color .2s ease}
+.go:hover{background:var(--fg);color:#000}
+
+/* 01 FARBEFROH: spray wall */
+.ff{position:relative;height:100svh;min-height:640px;overflow:hidden;background:#151413;cursor:none;touch-action:pan-y}
+.ff .wall{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 64px),repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 2px,transparent 2px 128px)}
+.ff .big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);font-size:clamp(90px,20vw,330px);white-space:nowrap;color:transparent;-webkit-text-stroke:2px rgba(244,243,239,.18);text-align:center;line-height:.82}
+#spray{position:absolute;inset:0;width:100%;height:100%}
+.ff .mags{position:absolute;left:50%;top:52%;width:min(560px,74vw);transform:translate(-50%,-50%);pointer-events:none}
+.ff .mags img{position:absolute;width:62%;box-shadow:0 30px 60px rgba(0,0,0,.6);border:8px solid #F4F3EF;transition:transform .9s var(--ease)}
+.ff .mags .a{left:0;top:-40%;transform:rotate(-8deg)}
+.ff .mags .b{right:0;top:-10%;transform:rotate(7deg)}
+.ff.on .mags .a{transform:rotate(-12deg) translate(-6%,-4%)}
+.ff.on .mags .b{transform:rotate(11deg) translate(6%,4%)}
+.ff .ctl{position:absolute;z-index:6;right:max(3vw,16px);bottom:max(4vh,22px);display:flex;gap:10px}
+.ff .ctl button{background:none;border:1.5px solid var(--fg);padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.ff .ctl button:hover{background:var(--fg);color:#000}
+.ff .live{position:absolute;z-index:6;left:max(3vw,16px);bottom:max(4vh,22px)}
+.ff .can{position:absolute;z-index:6;left:0;top:0;width:34px;pointer-events:none;opacity:0;transition:opacity .2s ease}
+.ff.on .can{opacity:1}
+
+/* 02 PARADISE: horizontal ride */
+.pd{position:relative;height:520vh;background:#0E0A16}
+.pd .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.pd .track{display:flex;height:100%;will-change:transform}
+.pd .pan{flex:none;width:min(88vw,1180px);height:100%;position:relative;display:grid;place-items:center;padding:110px 4vw 60px;overflow:hidden}
+.pd .pan:first-child{width:100vw}
+.pd .logo{width:min(760px,80vw);filter:drop-shadow(0 0 40px rgba(216,107,224,.45));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.pd .star{position:absolute;color:#fff;font-size:22px;animation:tw 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes tw{50%{transform:scale(.3) rotate(90deg);opacity:.2}}
+.pd .num{position:absolute;right:4vw;bottom:5vh;font-size:clamp(90px,16vw,240px);color:transparent;-webkit-text-stroke:2px rgba(216,107,224,.5)}
+.pd .rail{position:absolute;left:0;right:0;bottom:16%;height:3px;background:repeating-linear-gradient(90deg,rgba(123,63,228,.9) 0 30px,transparent 30px 44px)}
+.pd .tram{position:relative;height:78%;aspect-ratio:1052/1500;overflow:hidden;border:1px solid rgba(123,63,228,.5)}
+.pd .tram img{width:100%;height:100%;object-fit:cover}
+.pd .sign{position:absolute;left:4vw;top:110px;font-size:clamp(40px,6vw,92px);color:var(--p)}
+.pd .bite{width:min(520px,70vw);cursor:pointer;transition:transform .3s var(--ease);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pd .bite.chomp{animation:chomp .5s ease}
+@keyframes chomp{0%{transform:scale(1)}25%{transform:scale(1.18,.78)}50%{transform:scale(.9,1.15) rotate(-6deg)}75%{transform:scale(1.08,.92) rotate(4deg)}100%{transform:scale(1)}}
+.pd .pike{position:absolute;width:min(240px,36vw);right:8%;bottom:8%;border:8px solid #F4F3EF;transform:rotate(8deg) translateY(140%);transition:transform .6s var(--ease);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.pd .pan.hooked .pike{transform:rotate(8deg) translateY(0)}
+.pd .deck{position:relative;height:74%;aspect-ratio:2/3;cursor:pointer}
+.pd .deck img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:1px solid rgba(255,255,255,.12);transition:transform .6s var(--ease),opacity .6s ease;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.pd .credit{position:absolute;left:4vw;bottom:5vh;color:rgba(244,243,239,.6)}
+.pd .pier{height:78%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) contrast(1.15);transition:filter .6s ease}
+.pd .pier:hover{filter:grayscale(0) contrast(1)}
+.pd .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--p);width:0;z-index:5}
+
+/* 03 HARE MEDIA */
+.hm{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--fg);color:#111}
+#lines{position:absolute;inset:0;width:100%;height:100%}
+.hm .runner{position:absolute;left:0;top:50%;width:min(260px,40vw);margin-top:-130px;will-change:transform;filter:drop-shadow(0 20px 20px rgba(0,0,0,.25))}
+.hm .runner img{width:100%}
+.hm .word{position:absolute;left:max(3vw,16px);bottom:max(5vh,26px);font-size:clamp(60px,11vw,180px);z-index:2}
+.hm .word span{color:var(--o)}
+.hm .tag b{background:#111;color:#fff}
+.hm .go{position:absolute;right:max(3vw,16px);bottom:max(5vh,26px);z-index:3}
+.hm .go:hover{background:#111;color:#fff}
+
+/* game */
+.game{position:relative;height:min(90vh,760px);min-height:520px;overflow:hidden;background:radial-gradient(circle at 50% 120%,rgba(228,87,46,.3),transparent 60%)}
+.game .hd{position:absolute;left:max(3vw,16px);right:max(3vw,16px);top:84px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.game h2{margin:0;font-size:clamp(40px,7vw,104px)}
+.game .score b{display:block;font-family:var(--k);font-style:italic;font-weight:900;font-size:clamp(50px,7vw,100px);line-height:.85;color:var(--o);text-align:right}
+#bunny{position:absolute;left:50%;top:55%;width:110px;margin:-55px 0 0 -55px;transition:left .35s var(--ease),top .35s var(--ease),transform .35s var(--ease);cursor:pointer;z-index:3}
+#bunny.hit{animation:hit .4s ease}
+@keyframes hit{50%{transform:scale(1.4) rotate(20deg)}}
+.pop{position:absolute;z-index:4;font-family:var(--k);font-style:italic;font-weight:900;font-size:34px;color:var(--o);pointer-events:none;animation:pop .8s ease forwards}
+@keyframes pop{to{transform:translateY(-60px);opacity:0}}
+
+/* contact */
+.cta{min-height:80vh;display:grid;place-items:center;text-align:center;padding:80px max(3vw,16px);border-top:1px solid var(--line)}
+.mag{display:inline-block;text-decoration:none;background:var(--o);color:#000;padding:clamp(26px,4vw,48px) clamp(30px,6vw,80px);font-size:clamp(46px,9vw,140px);transition:transform .2s linear,background .2s ease}
+.mag:hover{background:var(--fg)}
+.cta .small{margin-top:30px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;color:rgba(244,243,239,.6)}
+.cta .small a{text-decoration:none}
+.cta .small a:hover{color:var(--o)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:700px){.pd{height:600vh}.pd .pan{width:100vw;padding:100px 6vw 50px}.pd .tram,.pd .deck,.pd .pier{height:62%}.ff .mags{top:50%}}
+</style>
+</head>
+<body>
+<div id="wipe" class="in" aria-hidden="true"><img src="x-hare-w.svg" alt=""></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="cur" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="index.html" data-back aria-label="Hare Media, zur normalen Website"><img src="x-hare-w.svg" alt=""></a>
+  <a class="sw" href="index.html" data-back aria-label="Zur normalen Website wechseln"><span>Normal</span><span class="on">Wild</span></a>
+</header>
+
+<main>
+  <section class="hero" id="hero" aria-label="Hare Media">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hint mono">Drüberfahren · Klicken</div>
+  </section>
+
+  <div class="mq"><div class="tr k" data-v="1">Websites <i>✦</i> Merch <i>✦</i> Kampagnen <i>✦</i> Content <i>✦</i> Websites <i>✦</i> Merch <i>✦</i> Kampagnen <i>✦</i> Content <i>✦</i></div></div>
+  <div class="mq b"><div class="tr k" data-v="-1">Zürich <i>✦</i> Tempo <i>✦</i> Ohne Haken <i>✦</i> Zürich <i>✦</i> Tempo <i>✦</i> Ohne Haken <i>✦</i></div></div>
+
+  <!-- 01 Farbefroh -->
+  <section class="ff" id="ff" aria-label="Farbefroh">
+    <div class="wall"></div>
+    <div class="big k">Farbe<br>froh</div>
+    <canvas id="spray" aria-hidden="true"></canvas>
+    <div class="mags"><img class="a" src="w-ff-mag01.jpg" alt="Farbefroh Magazin 01"><img class="b" src="w-ff-mag02.jpg" alt="Farbefroh Magazin 02"></div>
+    <div class="tag"><b>01</b><span class="mono">Farbefroh · Online-Shop</span></div>
+    <a class="go live" href="https://www.farbefroh.shop" target="_blank" rel="noopener">Shop ansehen ↗</a>
+    <div class="ctl"><button type="button" id="clean">Wand putzen</button></div>
+    <svg class="can" id="can" viewBox="0 0 40 80" aria-hidden="true"><rect x="8" y="16" width="24" height="60" rx="5" fill="#E4572E"/><rect x="14" y="6" width="12" height="12" rx="2" fill="#F4F3EF"/><rect x="18" y="0" width="4" height="7" fill="#F4F3EF"/></svg>
+  </section>
+
+  <!-- 02 Paradise -->
+  <section class="pd" id="pd" aria-label="Paradise District 7/8">
+    <div class="stick">
+      <div class="tag"><b>02</b><span class="mono">Paradise District 7/8 · Merch</span></div>
+      <div class="track" id="track">
+        <div class="pan" id="pan1"><img class="logo" src="x-paradise.png" alt="Paradise District 7/8"><span class="num k">7/8</span></div>
+        <div class="pan"><span class="sign k">→ Paradise</span><div class="tram" id="tram"><img src="w-pd-illu.jpg" alt="Illustration Tram 7/8"></div><div class="rail"></div></div>
+        <div class="pan" id="hook"><img class="bite" id="bite" src="x-fishing.png" alt="Fishing Club"><img class="pike" src="w-pd-pike.jpg" alt=""></div>
+        <div class="pan"><div class="deck" id="deck"><img src="w-pd-s8.jpg" alt=""><img src="w-pd-s5.jpg" alt=""><img src="w-pd-s2.jpg" alt=""><img src="w-pd-s6.jpg" alt=""></div><span class="credit mono">Foto: Pyramis Studio · Antippen</span></div>
+        <div class="pan"><img class="pier" src="w-pd-pier.jpg" alt="Rückenprint am See"></div>
+      </div>
+      <div class="bar" id="pdbar"></div>
+    </div>
+  </section>
+
+  <!-- 03 Hare Media -->
+  <section class="hm" id="hm" aria-label="Hare Media Website">
+    <canvas id="lines" aria-hidden="true"></canvas>
+    <div class="tag"><b>03</b><span class="mono">Hare Media · Website</span></div>
+    <div class="runner" id="runner"><img src="favicon.svg" alt=""></div>
+    <div class="word k">Diese<br><span>Seite.</span></div>
+    <a class="go" href="index.html" data-back>Normal Mode →</a>
+  </section>
+
+  <section class="game" id="game" aria-label="Fang den Hasen">
+    <div class="hd"><h2 class="k">Fang<br>de Hase</h2><div class="score mono">Gefangen<b id="sc">0</b></div></div>
+    <img id="bunny" src="x-hare-w.svg" alt="Hase zum Fangen">
+  </section>
+
+  <section class="cta" id="kontakt" aria-label="Kontakt">
+    <div>
+      <a class="mag k" id="mag" href="mailto:toryn@hare.swiss">Schriib<br>mir</a>
+      <div class="small mono"><a href="mailto:toryn@hare.swiss">toryn@hare.swiss</a><a href="https://www.instagram.com/hare.media/" target="_blank" rel="noopener">@hare.media</a><a href="index.html" data-back>← Normal Mode</a></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let mx = innerWidth / 2, my = innerHeight / 2, pmx = mx, pmy = my;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, {passive:true});
+const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
+/* wipe */
+const wipe = $('#wipe');
+setTimeout(() => { wipe.classList.remove('in'); wipe.classList.add('out'); }, RM ? 0 : 450);
+$$('[data-back]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); const h = a.getAttribute('href'); wipe.classList.remove('out'); wipe.classList.add('in'); setTimeout(() => location.href = h, RM ? 0 : 750); }));
+addEventListener('pageshow', e => { if (e.persisted){ wipe.classList.remove('in'); wipe.classList.add('out'); } });
+
+/* fx layer: trail + stars */
+const fx = $('#fx'), fc = fx.getContext('2d'); let pts = [], stars = [];
+function sizeFx(){ const d = Math.min(devicePixelRatio || 1, 2); fx.width = innerWidth * d; fx.height = innerHeight * d; fc.setTransform(d, 0, 0, d, 0, 0); }
+sizeFx(); addEventListener('resize', sizeFx);
+const cur = $('#cur'); let cx = mx, cy = my, zone = '';
+document.addEventListener('pointerover', e => { cur.classList.toggle('big', !!e.target.closest('a,button,#bunny,#bite,#deck')); });
+function fxLoop(){
+  const ff = $('#ff').getBoundingClientRect(), pd = $('#pd .stick').getBoundingClientRect();
+  zone = (my > ff.top && my < ff.bottom) ? 'ff' : ((my > pd.top && my < pd.bottom && $('#pd').getBoundingClientRect().top <= 0 && $('#pd').getBoundingClientRect().bottom >= innerHeight) ? 'pd' : '');
+  cur.classList.toggle('spray', zone === 'ff');
+  cx += (mx - cx) * .25; cy += (my - cy) * .25; cur.style.transform = `translate(${cx}px,${cy}px)`;
+  fc.clearRect(0, 0, innerWidth, innerHeight);
+  if (zone === ''){ pts.push({x:mx, y:my}); if (pts.length > 24) pts.shift(); } else pts = [];
+  for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i]; fc.strokeStyle = `rgba(228,87,46,${i / pts.length})`; fc.lineWidth = i / pts.length * 6; fc.lineCap = 'round'; fc.beginPath(); fc.moveTo(a.x, a.y); fc.lineTo(b.x, b.y); fc.stroke(); }
+  if (zone === 'pd' && (Math.abs(mx - pmx) + Math.abs(my - pmy)) > 2) for (let i = 0; i < 2; i++) stars.push({x:mx, y:my, vx:(Math.random() - .5) * 3, vy:(Math.random() - .5) * 3 - 1, l:1, s:6 + Math.random() * 10, c:Math.random() < .5 ? '#D86BE0' : '#fff'});
+  pmx = mx; pmy = my;
+  stars = stars.filter(s => s.l > 0); stars.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += .03; s.l -= .02; fc.save(); fc.globalAlpha = s.l; fc.fillStyle = s.c; fc.translate(s.x, s.y); fc.beginPath(); const r = s.s * s.l; fc.moveTo(0, -r); fc.quadraticCurveTo(0, 0, r, 0); fc.quadraticCurveTo(0, 0, 0, r); fc.quadraticCurveTo(0, 0, -r, 0); fc.quadraticCurveTo(0, 0, 0, -r); fc.fill(); fc.restore(); });
+  requestAnimationFrame(fxLoop);
+}
+if (FINE && !RM) fxLoop();
+
+/* hero: HARE <-> MEDIA particles */
+const cv = $('#field'), c2 = cv.getContext('2d'), hero = $('#hero');
+let W = 0, H = 0, P = [], TA = [], TB = [], mode = 0, boom = 0;
+function sample(word, lines){
+  const off = document.createElement('canvas'), o = off.getContext('2d'); off.width = W; off.height = H;
+  o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
+  if (lines){ const fs = Math.min(W / (word === 'MEDIA' ? 2.35 : 1.55), H * .28); o.font = `italic 900 ${fs}px Kanit, Arial Black, sans-serif`; const parts = word === 'MEDIA' ? ['MED', 'IA'] : ['HA', 'RE']; o.fillText(parts[0], W / 2, H * .34); o.fillText(parts[1], W / 2, H * .34 + fs * .86); }
+  else { const fs = Math.min(W / (word === 'MEDIA' ? 3.6 : 3.1), H * .62); o.font = `italic 900 ${fs}px Kanit, Arial Black, sans-serif`; o.fillText(word, W / 2, H * .47); }
+  const d = o.getImageData(0, 0, W, H).data, st = W < 700 ? 6 : 8, out = [];
+  for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) if (d[(y * W + x) * 4 + 3] > 128) out.push([x, y]);
+  return out;
+}
+function build(){
+  const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const narrow = W < 640; TA = sample('HARE', narrow); TB = sample('MEDIA', narrow);
+  const n = Math.max(TA.length, TB.length), old = P; P = [];
+  for (let i = 0; i < n; i++){ const q = old[i]; P.push({x:q ? q.x : Math.random() * W, y:q ? q.y : Math.random() * H, vx:0, vy:0, a:TA[i % TA.length], b:TB[i % TB.length], r:Math.random()}); }
+}
+function field(){
+  c2.fillStyle = 'rgba(11,11,12,.3)'; c2.fillRect(0, 0, W, H);
+  const r = cv.getBoundingClientRect(), lx = mx - r.left, ly = my - r.top;
+  for (const p of P){
+    const t = mode ? p.b : p.a, dx = p.x - lx, dy = p.y - ly, dd = dx * dx + dy * dy;
+    if (dd < 16000){ const f = (16000 - dd) / 16000 * 7, an = Math.atan2(dy, dx); p.vx += Math.cos(an) * f; p.vy += Math.sin(an) * f; }
+    if (boom > 0){ p.vx += (p.x - W / 2) * .025 * boom + (Math.random() - .5) * 8 * boom; p.vy += (p.y - H / 2) * .025 * boom + (Math.random() - .5) * 8 * boom; }
+    p.vx += (t[0] - p.x) * .05; p.vy += (t[1] - p.y) * .05; p.vx *= .85; p.vy *= .85; p.x += p.vx; p.y += p.vy;
+    const sp = Math.min(1, Math.hypot(p.vx, p.vy) / 12);
+    c2.fillStyle = mode ? (p.r < .55 ? '#E4572E' : (p.r < .65 ? '#D86BE0' : '#F4F3EF')) : (p.r < .1 ? '#E4572E' : '#F4F3EF');
+    const s = 3 + sp * 3; c2.fillRect(p.x, p.y, s, s);
+  }
+  boom *= .88; if (boom < .01) boom = 0;
+  requestAnimationFrame(field);
+}
+const setMode = m => { if (m === mode) return; mode = m; boom = .35; };
+hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setMode(1); });
+hero.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') setMode(0); });
+hero.addEventListener('pointerdown', e => { boom = 1.3; if (e.pointerType !== 'mouse') setMode(mode ? 0 : 1); });
+document.fonts.ready.then(() => { build(); if (!RM) field(); else { mode = 0; P.forEach(p => { c2.fillStyle = '#F4F3EF'; c2.fillRect(p.a[0], p.a[1], 3, 3); }); } });
+new ResizeObserver(() => build()).observe(cv);
+
+/* marquees */
+const tracks = $$('.mq .tr'), offs = tracks.map(() => 0); let lastY = scrollY, vel = 0;
+function mq(){ const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * .1;
+  tracks.forEach((t, i) => { const dir = +t.dataset.v; offs[i] -= (1.4 + Math.abs(vel) * .7) * dir; const half = t.scrollWidth / 2; if (offs[i] < -half) offs[i] += half; if (offs[i] > 0) offs[i] -= half; t.style.transform = `translateX(${offs[i]}px) skewX(${Math.max(-14, Math.min(14, -vel * .7))}deg)`; });
+  requestAnimationFrame(mq); }
+if (!RM) mq();
+
+/* 01 Farbefroh: spray paint */
+const ffS = $('#ff'), sp = $('#spray'), sc2 = sp.getContext('2d'), can = $('#can');
+const pal = ['#E4572E', '#1FB5A9', '#F2C230', '#D86BE0', '#2E7BE4', '#F4F3EF'];
+let col = 0, drips = [], spr = false, lastCol = 0;
+function sizeSp(){ const d = Math.min(devicePixelRatio || 1, 2), r = sp.getBoundingClientRect(); sp.width = r.width * d; sp.height = r.height * d; sc2.setTransform(d, 0, 0, d, 0, 0); }
+sizeSp(); new ResizeObserver(sizeSp).observe(sp);
+function puff(x, y, c, n = 70, rad = 26){
+  sc2.fillStyle = c;
+  for (let i = 0; i < n; i++){ const a = Math.random() * Math.PI * 2, d = Math.pow(Math.random(), 1.8) * rad; sc2.globalAlpha = .55 * (1 - d / rad) + .1; sc2.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.6, 1.6); }
+  sc2.globalAlpha = 1;
+  if (Math.random() < .035) drips.push({x:x + (Math.random() - .5) * 14, y, l:40 + Math.random() * 120, v:.6 + Math.random(), c, w:2 + Math.random() * 2});
+}
+ffS.addEventListener('pointerenter', () => { ffS.classList.add('on'); col = (col + 1) % pal.length; });
+ffS.addEventListener('pointerleave', () => ffS.classList.remove('on'));
+ffS.addEventListener('pointerdown', () => { col = (col + 1) % pal.length; });
+let sx = null, sy = null;
+ffS.addEventListener('pointermove', e => {
+  const r = sp.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  can.style.transform = `translate(${e.clientX - r.left + 14}px,${e.clientY - r.top - 10}px) rotate(18deg)`;
+  if (sx != null){ const d = Math.hypot(x - sx, y - sy), steps = Math.max(1, d / 6); for (let i = 0; i < steps; i++) puff(sx + (x - sx) * i / steps, sy + (y - sy) * i / steps, pal[col], 26); }
+  sx = x; sy = y;
+  if (performance.now() - lastCol > 1800){ lastCol = performance.now(); col = (col + 1) % pal.length; }
+});
+ffS.addEventListener('pointerleave', () => { sx = sy = null; });
+function dripLoop(){ drips = drips.filter(d => d.l > 0); drips.forEach(d => { sc2.fillStyle = d.c; sc2.globalAlpha = .8; sc2.fillRect(d.x, d.y, d.w, d.v * 2); d.y += d.v; d.l -= d.v; }); sc2.globalAlpha = 1; requestAnimationFrame(dripLoop); }
+dripLoop();
+$('#clean').onclick = () => { const r = sp.getBoundingClientRect(); sc2.clearRect(0, 0, r.width, r.height); drips = []; };
+/* autopilot tag on touch / first view */
+let autoT = 0; const auto = () => { if (!inView(ffS)) return; const r = sp.getBoundingClientRect(); autoT += .05; const x = r.width * (.15 + .7 * ((Math.sin(autoT * .7) + 1) / 2)), y = r.height * (.25 + .5 * ((Math.sin(autoT * 1.9) + 1) / 2)); puff(x, y, pal[Math.floor(autoT / 3) % pal.length], 40, 28); };
+if (!FINE && !RM) setInterval(auto, 30);
+else { let ran = false; new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !ran && !RM){ ran = true; let n = 0; const id = setInterval(() => { auto(); if (++n > 90) clearInterval(id); }, 16); } }), {threshold:.5}).observe(ffS); }
+
+/* 02 Paradise: horizontal ride */
+const pd = $('#pd'), track = $('#track'), bar = $('#pdbar'), tram = $('#tram'), pan1 = $('#pan1');
+for (let i = 0; i < 14; i++){ const s = document.createElement('span'); s.className = 'star'; s.textContent = '✦'; s.style.left = Math.random() * 92 + 4 + '%'; s.style.top = Math.random() * 80 + 10 + '%'; s.style.animationDelay = (Math.random() * 1.8) + 's'; s.style.fontSize = (12 + Math.random() * 26) + 'px'; s.style.color = Math.random() < .5 ? '#D86BE0' : '#fff'; pan1.appendChild(s); }
+function ride(){
+  const r = pd.getBoundingClientRect(), total = pd.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / total));
+  const max = track.scrollWidth - innerWidth; track.style.transform = `translateX(${-p * max}px)`; bar.style.width = (p * 100) + '%';
+  const tr = tram.getBoundingClientRect(), tp = (tr.left + tr.width / 2) / innerWidth; tram.style.transform = `translateX(${(tp - .5) * -120}px) rotate(${(tp - .5) * -4}deg)`;
+  requestAnimationFrame(ride);
+}
+ride();
+const bite = $('#bite'), hook = $('#hook');
+const chomp = () => { bite.classList.remove('chomp'); void bite.offsetWidth; bite.classList.add('chomp'); hook.classList.add('hooked'); clearTimeout(bite._t); bite._t = setTimeout(() => hook.classList.remove('hooked'), 2400); };
+bite.addEventListener('pointerenter', chomp); bite.addEventListener('pointerdown', chomp);
+bite.addEventListener('animationend', e => { if (e.animationName === 'chomp'){ bite.classList.remove('chomp'); } });
+const deck = $('#deck'), cards = [...deck.querySelectorAll('img')];
+const lay = () => cards.forEach((c, i) => { c.style.zIndex = cards.length - i; c.style.transform = `translate(${i * 14}px,${i * -10}px) rotate(${i * 3 - 2}deg)`; c.style.opacity = i > 2 ? 0 : 1; });
+lay();
+let flipping = false;
+const flip = () => { if (flipping) return; flipping = true; const t = cards[0]; t.style.transform = 'translate(-130%,-20%) rotate(-28deg)'; t.style.opacity = 0; setTimeout(() => { cards.push(cards.shift()); lay(); flipping = false; }, 450); };
+deck.addEventListener('pointerdown', flip); if (FINE) deck.addEventListener('pointerenter', flip);
+
+/* 03 Hare Media: runner + speed lines */
+const hm = $('#hm'), lc = $('#lines'), lx2 = lc.getContext('2d'), runner = $('#runner');
+let LW = 0, LH = 0, L = [];
+function sizeL(){ const d = Math.min(devicePixelRatio || 1, 2), r = lc.getBoundingClientRect(); LW = r.width; LH = r.height; lc.width = LW * d; lc.height = LH * d; lx2.setTransform(d, 0, 0, d, 0, 0); L = Array.from({length:Math.round(LW / 14)}, () => ({x:Math.random() * LW, y:Math.random() * LH, l:60 + Math.random() * 300, v:4 + Math.random() * 14, w:Math.random() < .2 ? 4 : 1.5, c:Math.random() < .2 ? 'rgba(228,87,46,.8)' : 'rgba(20,20,20,.18)'})); }
+sizeL(); new ResizeObserver(sizeL).observe(lc);
+let rx = -300, rboost = 0;
+function lines(){
+  if (inView(hm)){
+    lx2.clearRect(0, 0, LW, LH);
+    L.forEach(s => { s.x -= s.v * (1 + rboost); if (s.x + s.l < 0){ s.x = LW + Math.random() * 200; s.y = Math.random() * LH; } lx2.strokeStyle = s.c; lx2.lineWidth = s.w; lx2.lineCap = 'round'; lx2.beginPath(); lx2.moveTo(s.x, s.y); lx2.lineTo(s.x + s.l * (1 + rboost * .4), s.y); lx2.stroke(); });
+    const r = hm.getBoundingClientRect(), p = 1 - (r.bottom / (innerHeight + r.height));
+    const target = -260 + p * (LW + 520); rx += (target - rx) * .12;
+    const hy = Math.sin(performance.now() / 120) * 14 * (1 + rboost);
+    runner.style.transform = `translate(${rx}px,${hy}px) rotate(${Math.sin(performance.now() / 120) * 6}deg)`;
+    rboost *= .94;
+  }
+  requestAnimationFrame(lines);
+}
+if (!RM) lines();
+hm.addEventListener('pointermove', () => { rboost = Math.min(3, rboost + .08); });
+runner.addEventListener('pointerdown', () => { rboost = 3; });
+
+/* game */
+const game = $('#game'), bun = $('#bunny'), scv = $('#sc'); let score = 0, lastHop = 0;
+function hop(){ bun.style.left = 10 + Math.random() * 80 + '%'; bun.style.top = 32 + Math.random() * 55 + '%'; bun.style.transform = `rotate(${(Math.random() - .5) * 40}deg) scaleX(${Math.random() < .5 ? -1 : 1})`; lastHop = performance.now(); }
+game.addEventListener('pointermove', e => { if (!FINE) return; const b = bun.getBoundingClientRect(); if (Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) < 95 && performance.now() - lastHop > 380 && Math.random() < .55) hop(); });
+if (!FINE) setInterval(() => { if (inView(game)) hop(); }, 1100);
+bun.addEventListener('pointerdown', e => { score++; scv.textContent = score; bun.classList.remove('hit'); void bun.offsetWidth; bun.classList.add('hit'); const r = game.getBoundingClientRect(), p = document.createElement('span'); p.className = 'pop'; p.textContent = '+1'; p.style.left = (e.clientX - r.left) + 'px'; p.style.top = (e.clientY - r.top) + 'px'; game.appendChild(p); setTimeout(() => p.remove(), 800); setTimeout(hop, 150); });
+
+/* magnetic cta */
+const mag = $('#mag');
+addEventListener('pointermove', e => { if (!FINE) return; const r = mag.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); mag.style.transform = Math.hypot(x, y) < 260 ? `translate(${x * .25}px,${y * .25}px) rotate(${x * .02}deg)` : ''; });
+}
+</script>
+</body>
+</html>
